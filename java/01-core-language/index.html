@@ -1,0 +1,2092 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A free interview handbook for Java, the JVM and Spring Boot. Every topic starts with the mental model, shows where people get it wrong, and ends with practice MCQs.">
+      
+      
+      
+      
+        <link rel="prev" href="../../start-here/">
+      
+      
+        <link rel="next" href="../02-collections-internals/">
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.39">
+    
+    
+      
+        <title>Core language traps - Java & Spring Boot, Step by Step</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.8c3ca2c6.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/css/experiment.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#core-language-traps-13-puzzles" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Java &amp; Spring Boot, Step by Step" class="md-header__button md-logo" aria-label="Java & Spring Boot, Step by Step" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Java & Spring Boot, Step by Step
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Core language traps
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/khanhafizurrahman32/java-spring-interview-step-by-step" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    java-spring-interview-step-by-step
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../.." class="md-tabs__link">
+          
+  
+    
+  
+  Home
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="./" class="md-tabs__link">
+          
+  
+    
+  
+  Java
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../jvm/01-memory/" class="md-tabs__link">
+          
+  
+    
+  
+  JVM
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../spring/01-ioc-di/" class="md-tabs__link">
+          
+  
+    
+  
+  Spring
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../practice/mock-test/" class="md-tabs__link">
+          
+  
+    
+  
+  Practice
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../experiment/" class="md-tabs__link">
+        
+  
+    
+  
+  🧪 Experiment
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Java &amp; Spring Boot, Step by Step" class="md-nav__button md-logo" aria-label="Java & Spring Boot, Step by Step" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Java & Spring Boot, Step by Step
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/khanhafizurrahman32/java-spring-interview-step-by-step" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    java-spring-interview-step-by-step
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../.." class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1" id="__nav_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            Home
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../start-here/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Start here
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Java
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            Java
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    Core language traps
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    Core language traps
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#card-1-the-vanishing-key" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 1 · The vanishing key 🔑
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-2-the-key-that-moved" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 2 · The key that moved 🏃
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-3-127-vs-128" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 3 · 127 vs 128 🎲
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-4-the-crash-on-a-line-with-no-method-call" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 4 · The crash on a line with no method call 💥
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-5-four-strings-walk-into-a-bar" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 5 · Four strings walk into a bar 🍺
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-6-the-bank-error" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 6 · The bank error 🏦
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-7-math-that-lies" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 7 · Math that lies 🧮
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-8-the-method-that-couldnt-replace-you" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 8 · The method that couldn't replace you 🔁
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-9-the-finally-that-ate-the-answer" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 9 · The finally that ate the answer 🍽️
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-10-who-gets-the-null" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 10 · Who gets the null? 🎯
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-11-the-overloads-that-cant-exist" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 11 · The overloads that can't exist 👻
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-12-two-exceptions-one-winner" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 12 · Two exceptions, one winner 🥊
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-13-the-final-list-that-changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 13 · The final list that changed 🧊
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#score-yourself" class="md-nav__link">
+    <span class="md-ellipsis">
+      🏁 Score yourself
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#related" class="md-nav__link">
+    <span class="md-ellipsis">
+      Related
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-collections-internals/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Collections internals
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-concurrency/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Concurrency
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-streams/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Streams & functional
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-modern-java/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Modern Java (8 to 21+)
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    JVM
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            JVM
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jvm/01-memory/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Memory & class loading
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jvm/02-garbage-collection/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Garbage collection
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jvm/03-performance-troubleshooting/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    JIT, tools & troubleshooting
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Spring
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            Spring
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spring/01-ioc-di/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    IoC, DI & bean lifecycle
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spring/02-boot-internals/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Spring Boot internals
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spring/03-proxies-aop/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Proxies & AOP
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spring/04-transactions/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Transactions
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spring/05-jpa-pitfalls/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    JPA & Hibernate pitfalls
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spring/06-security/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Spring Security
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spring/07-web-testing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Web, validation & testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Practice
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            Practice
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/mock-test/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Mixed mock test (40 MCQs)
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/cheat-sheet/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    One-page cheat sheet
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../experiment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    🧪 Experiment
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#card-1-the-vanishing-key" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 1 · The vanishing key 🔑
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-2-the-key-that-moved" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 2 · The key that moved 🏃
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-3-127-vs-128" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 3 · 127 vs 128 🎲
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-4-the-crash-on-a-line-with-no-method-call" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 4 · The crash on a line with no method call 💥
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-5-four-strings-walk-into-a-bar" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 5 · Four strings walk into a bar 🍺
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-6-the-bank-error" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 6 · The bank error 🏦
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-7-math-that-lies" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 7 · Math that lies 🧮
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-8-the-method-that-couldnt-replace-you" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 8 · The method that couldn't replace you 🔁
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-9-the-finally-that-ate-the-answer" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 9 · The finally that ate the answer 🍽️
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-10-who-gets-the-null" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 10 · Who gets the null? 🎯
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-11-the-overloads-that-cant-exist" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 11 · The overloads that can't exist 👻
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-12-two-exceptions-one-winner" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 12 · Two exceptions, one winner 🥊
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-13-the-final-list-that-changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 13 · The final list that changed 🧊
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#score-yourself" class="md-nav__link">
+    <span class="md-ellipsis">
+      🏁 Score yourself
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#related" class="md-nav__link">
+    <span class="md-ellipsis">
+      Related
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="core-language-traps-13-puzzles">Core language traps: 13 puzzles<a class="headerlink" href="#core-language-traps-13-puzzles" title="Permanent link">&para;</a></h1>
+<div class="ab-page" data-topic="core" data-kind="cards"></div>
+
+<div class="admonition tip">
+<p class="admonition-title">How to use this page</p>
+<p>Each card takes about <strong>2 minutes</strong>. Read the puzzle, <strong>commit to an answer out loud</strong>, then click <strong>Reveal the answer</strong>. Open <strong>Read more</strong> only if you want the full story. In format <strong>C</strong>, one card also has a step-through animation: use <strong>Next</strong> and <strong>Back</strong> at your own pace.</p>
+</div>
+<hr />
+<h2 id="card-1-the-vanishing-key">Card 1 · The vanishing key 🔑<a class="headerlink" href="#card-1-the-vanishing-key" title="Permanent link">&para;</a></h2>
+<p>Your teammate writes a class for map keys:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kd">class</span> <span class="nc">Key</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="n">id</span><span class="p">;</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="n">Key</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">id</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="na">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">id</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span><span class="nd">@Override</span><span class="w"> </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">equals</span><span class="p">(</span><span class="n">Object</span><span class="w"> </span><span class="n">o</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">o</span><span class="w"> </span><span class="k">instanceof</span><span class="w"> </span><span class="n">Key</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">k</span><span class="p">.</span><span class="na">id</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="n">id</span><span class="p">);</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="p">}</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">Map</span><span class="o">&lt;</span><span class="n">Key</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashMap</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">m</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Key</span><span class="p">(</span><span class="s">"A"</span><span class="p">),</span><span class="w"> </span><span class="s">"found"</span><span class="p">);</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">m</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Key</span><span class="p">(</span><span class="s">"A"</span><span class="p">)));</span>
+</code></pre></div>
+<p><strong>Predict:</strong> <code>found</code>, <code>null</code>, or an exception?</p>
+<div class="anim" data-anim="hashmap-key"></div>
+
+<details class="success">
+<summary>👀 Reveal the answer</summary>
+<p><strong><code>null</code>.</strong> No error, no warning.</p>
+<p><strong>Why:</strong> a HashMap finds keys in two steps:</p>
+<ol>
+<li><code>hashCode()</code> picks a <strong>drawer</strong> (bucket).</li>
+<li><code>equals()</code> checks the few items in that drawer.</li>
+</ol>
+<p><code>hashCode</code> wasn't overridden, so each <code>Key</code> gets a random identity-based hash. The second <code>Key("A")</code> opens a <em>different drawer</em>, and <code>equals</code> never even runs.</p>
+<p><strong>Follow-up:</strong> so must <em>different</em> objects have <em>different</em> hash codes? <strong>No.</strong> <code>"Aa".hashCode()</code> and <code>"BB".hashCode()</code> are both <code>2112</code>. That has to happen: an <code>int</code> has only ~4.3 billion values, but there are infinitely many possible strings. When two keys share a drawer, <code>equals</code> tells them apart. A collision costs a bit of speed, never correctness.</p>
+<blockquote>
+<p>🎤 <strong>Say it:</strong> "Equal objects must have equal hash codes, or lookups go to the wrong bucket. The reverse can't be required because there are more possible objects than int values; collisions are resolved by <code>equals</code>."</p>
+</blockquote>
+<details class="info">
+<summary>📖 Read more: the full equals/hashCode contract</summary>
+<p><strong>The two rules, and where they come from.</strong> Both follow from the two-step lookup:</p>
+<ul>
+<li><strong>Equal ⇒ same hash.</strong> If two equal objects had different hash codes, the lookup would go to a different bucket from the one where the entry was stored, so <code>get</code> returns <code>null</code> and a <code>HashSet</code> happily stores "duplicates" (<code>new HashSet&lt;&gt;(List.of(new Key("A"), new Key("A"))).size()</code> is <code>2</code>).</li>
+<li><strong>Same hash ⇏ equal.</strong> This is the <em>pigeonhole principle</em>: more items than boxes means some box holds two items. Even a class with two <code>long</code> fields has 2¹²⁸ possible states, squeezed into 2³² hash values. So a rule demanding unique hash codes would be impossible to satisfy.</li>
+</ul>
+<p><strong>Collisions only hurt speed.</strong> If many keys share one bucket, lookups slow down because more <code>equals</code> calls are needed. Java 8+ turns a crowded bucket into a red-black tree, so the worst case is <code>O(log n)</code> instead of <code>O(n)</code> (see <a href="../02-collections-internals/">Collections internals</a>). That's why a <em>good</em> <code>hashCode</code> spreads values out, but a <em>correct</em> one only has to obey rule 1. Even <code>return 42;</code> is legal, just slow.</p>
+<p><strong><code>equals</code> must behave like real equality.</strong> The Javadoc requires five properties:</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Meaning</th>
+<th>What breaks if you violate it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reflexive</td>
+<td><code>x.equals(x)</code> is <code>true</code></td>
+<td>A set can fail to find an object you just added.</td>
+</tr>
+<tr>
+<td>Symmetric</td>
+<td><code>x.equals(y)</code> ⇔ <code>y.equals(x)</code></td>
+<td>Results depend on which side calls <code>equals</code>. Typical cause: a subclass that adds a field and compares it only one way.</td>
+</tr>
+<tr>
+<td>Transitive</td>
+<td><code>x.equals(y)</code> and <code>y.equals(z)</code> ⇒ <code>x.equals(z)</code></td>
+<td>Sorting and deduplication give order-dependent results.</td>
+</tr>
+<tr>
+<td>Consistent</td>
+<td>Same answer on repeated calls while nothing changes</td>
+<td>Lookups succeed sometimes and fail other times.</td>
+</tr>
+<tr>
+<td>Non-null</td>
+<td><code>x.equals(null)</code> is <code>false</code>, never throws</td>
+<td>Comparing against a possibly-null value crashes.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The code you should be able to write:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kd">public</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Point</span><span class="w"> </span><span class="p">{</span><span class="w">                          </span><span class="c1">// final: no subclass can break symmetry</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">;</span><span class="w">                          </span><span class="c1">// immutable: safe as a map key</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">Point</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="na">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">;</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="na">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">y</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span><span class="nd">@Override</span><span class="w"> </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">equals</span><span class="p">(</span><span class="n">Object</span><span class="w"> </span><span class="n">o</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">this</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">o</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span><span class="w">                  </span><span class="c1">// same object is always equal</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="p">(</span><span class="n">o</span><span class="w"> </span><span class="k">instanceof</span><span class="w"> </span><span class="n">Point</span><span class="w"> </span><span class="n">p</span><span class="p">))</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span><span class="w">   </span><span class="c1">// also handles null</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="na">x</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="na">y</span><span class="p">;</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">    </span><span class="nd">@Override</span><span class="w"> </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">hashCode</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">Objects</span><span class="p">.</span><span class="na">hash</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">);</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="c1">// SAME fields as equals</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="p">}</span>
+</code></pre></div>
+<p>The discipline: <strong><code>hashCode</code> may only use fields that <code>equals</code> also uses.</strong> Using fewer just causes more collisions; using a field <code>equals</code> ignores can give two equal objects different hash codes.</p>
+<p><strong>The easy way:</strong> a <code>record</code> generates <code>equals</code> and <code>hashCode</code> from all its components, so the contract holds automatically: <code>record Money(String currency, long minorUnits) {}</code>.</p>
+</details>
+</details>
+<hr />
+<h2 id="card-2-the-key-that-moved">Card 2 · The key that moved 🏃<a class="headerlink" href="#card-2-the-key-that-moved" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">Set</span><span class="o">&lt;</span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">seen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashSet</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="s">"a"</span><span class="p">));</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">seen</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">key</span><span class="p">);</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">key</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="s">"b"</span><span class="p">);</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">seen</span><span class="p">.</span><span class="na">contains</span><span class="p">(</span><span class="n">key</span><span class="p">));</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">seen</span><span class="p">.</span><span class="na">size</span><span class="p">());</span>
+</code></pre></div>
+<p><strong>Predict:</strong> both lines.</p>
+<details class="success">
+<summary>👀 Reveal the answer</summary>
+<p><strong><code>false</code>, then <code>1</code>.</strong></p>
+<p><strong>Why:</strong> the set filed <code>key</code> in a drawer based on its hash <strong>at insertion time</strong>. Changing the list changed its hash, so <code>contains</code> now looks in a different drawer. The element is still in the set (size 1), but it can't be found or removed. It's stranded.</p>
+<blockquote>
+<p>🎤 <strong>Say it:</strong> "Map and set keys must be immutable, or at least never changed while they're in the collection."</p>
+</blockquote>
+<details class="info">
+<summary>📖 Read more: why the map can't fix itself</summary>
+<p>A <code>HashMap</code> (and the <code>HashSet</code> built on it) computes the key's hash <strong>once</strong>, at <code>put</code>/<code>add</code> time, and stores the entry in that bucket. It has no way of knowing that you later changed the object, so it never moves the entry.</p>
+<p>After the change, every lookup computes the <strong>new</strong> hash and looks in the <strong>new</strong> bucket, where the entry isn't. The entry still exists: it shows up when you iterate over the set, and it still counts towards <code>size()</code>. But <code>contains</code>, <code>get</code> and <code>remove</code> by key all fail. In long-running services this becomes a slow memory leak, because stranded entries can never be removed.</p>
+<p><strong>How to avoid it:</strong></p>
+<ul>
+<li>Use immutable keys: <code>String</code>, <code>Integer</code>, <code>UUID</code>, records with immutable components, <code>List.copyOf(...)</code>.</li>
+<li>If an object must be mutable, don't put it in a hash-based collection, or make sure the fields used by <code>hashCode</code> never change.</li>
+<li>The same trap appears with JPA entities whose <code>hashCode</code> uses a database-generated id, which changes from <code>null</code> to a number on save (see <a href="../../spring/05-jpa-pitfalls/">JPA pitfalls</a>).</li>
+</ul>
+</details>
+</details>
+<hr />
+<h2 id="card-3-127-vs-128">Card 3 · 127 vs 128 🎲<a class="headerlink" href="#card-3-127-vs-128" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">Integer</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">127</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">127</span><span class="p">;</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">Integer</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">128</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">128</span><span class="p">;</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">b</span><span class="p">);</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">d</span><span class="p">);</span>
+</code></pre></div>
+<p><strong>Predict:</strong> both lines.</p>
+<details class="success">
+<summary>👀 Reveal the answer</summary>
+<p><strong><code>true</code>, then <code>false</code>.</strong></p>
+<p><strong>Why:</strong> <code>Integer a = 127</code> secretly calls <code>Integer.valueOf(127)</code>, which returns a <strong>shared cached object</strong> for -128 to 127. 128 is outside the cache, so you get two separate objects. <code>==</code> on objects asks "same object?", not "same number?".</p>
+<blockquote>
+<p>🎤 <strong>Say it:</strong> "Never compare wrappers with <code>==</code>. Use <code>equals</code>, because the Integer cache makes <code>==</code> work by accident only for small numbers."</p>
+</blockquote>
+<details class="info">
+<summary>📖 Read more: autoboxing and every wrapper cache</summary>
+<p><strong>Autoboxing</strong> is the compiler silently converting a primitive into its wrapper object. <code>Integer a = 127;</code> compiles to <code>Integer a = Integer.valueOf(127);</code>. Small numbers are used constantly, so <code>valueOf</code> keeps a pre-built array of <code>Integer</code> objects for -128..127 and hands out the same objects every time, which saves allocations.</p>
+<p>Other wrappers with caches:</p>
+<table>
+<thead>
+<tr>
+<th>Wrapper</th>
+<th>Cached values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Boolean</code></td>
+<td>both (<code>TRUE</code>, <code>FALSE</code>)</td>
+</tr>
+<tr>
+<td><code>Byte</code></td>
+<td>all 256 values</td>
+</tr>
+<tr>
+<td><code>Character</code></td>
+<td>0–127</td>
+</tr>
+<tr>
+<td><code>Short</code>, <code>Integer</code>, <code>Long</code></td>
+<td>-128 to 127</td>
+</tr>
+<tr>
+<td><code>Float</code>, <code>Double</code></td>
+<td>none: there's no small, commonly used set of floating-point values worth sharing</td>
+</tr>
+</tbody>
+</table>
+<p>The <code>Integer</code> upper bound can even be raised with <code>-XX:AutoBoxCacheMax</code>, which is one more reason never to rely on <code>==</code>: the same code can behave differently on another JVM configuration.</p>
+<p><strong>Correct comparisons:</strong> <code>a.equals(b)</code>, <code>Objects.equals(a, b)</code> (null-safe), or unbox first: <code>a.intValue() == b.intValue()</code>. Note that comparing a wrapper with a primitive (<code>a == 128</code> where <code>a</code> is <code>Integer</code>) unboxes <code>a</code> and compares numbers, so that one works, and it throws NPE if <code>a</code> is <code>null</code> (see Card 4).</p>
+</details>
+</details>
+<hr />
+<h2 id="card-4-the-crash-on-a-line-with-no-method-call">Card 4 · The crash on a line with no method call 💥<a class="headerlink" href="#card-4-the-crash-on-a-line-with-no-method-call" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">stock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashMap</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stock</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="s">"apples"</span><span class="p">);</span>
+</code></pre></div>
+<p><strong>Predict:</strong> what is <code>n</code>?</p>
+<details class="success">
+<summary>👀 Reveal the answer</summary>
+<p><strong>No value: it throws <code>NullPointerException</code>.</strong></p>
+<p><strong>Why:</strong> the compiler rewrote the line as <code>stock.get("apples").intValue()</code>. The key is missing, so <code>get</code> returns <code>null</code>, and <code>null.intValue()</code> crashes. That method call is invisible in your code, which is why this bug confuses people.</p>
+<p><strong>Fix:</strong> <code>stock.getOrDefault("apples", 0)</code>.</p>
+<details class="info">
+<summary>📖 Read more: where hidden unboxing hides</summary>
+<p><strong>Unboxing</strong> is the reverse of autoboxing: whenever a wrapper is used where a primitive is needed, the compiler inserts <code>.intValue()</code>, <code>.longValue()</code>, <code>.booleanValue()</code> and so on. Each insertion is a place where a <code>null</code> wrapper explodes. Common spots:</p>
+<ul>
+<li>Assigning to a primitive: <code>int n = map.get(k);</code></li>
+<li>Arithmetic: <code>total += map.get(k);</code></li>
+<li>Conditions: <code>if (user.isActive())</code> where <code>isActive()</code> returns <code>Boolean</code>, not <code>boolean</code>.</li>
+<li>Method parameters: passing an <code>Integer</code> field to a method that takes <code>int</code>.</li>
+<li>Ternaries that mix types: <code>Integer x = flag ? map.get(k) : 0;</code> unboxes <code>map.get(k)</code> because the other branch is a primitive, so it can throw even though you assign to an <code>Integer</code>.</li>
+</ul>
+<p>Since Java 14, the <strong>helpful NPE message</strong> names the culprit, e.g. <code>Cannot invoke "java.lang.Integer.intValue()" because the return value of "java.util.Map.get(Object)" is null</code>, which is your hint that unboxing was involved.</p>
+<p><strong>Prevention:</strong> use <code>getOrDefault</code>, keep the value as <code>Integer</code> and check for <code>null</code>, or use <code>Optional</code>. In entities and DTOs, prefer primitives (<code>int</code>, <code>boolean</code>) for fields that can never be missing.</p>
+</details>
+</details>
+<hr />
+<h2 id="card-5-four-strings-walk-into-a-bar">Card 5 · Four strings walk into a bar 🍺<a class="headerlink" href="#card-5-four-strings-walk-into-a-bar" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">String</span><span class="w"> </span><span class="n">s1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"hi"</span><span class="p">;</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">String</span><span class="w"> </span><span class="n">s2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">String</span><span class="p">(</span><span class="s">"hi"</span><span class="p">);</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="kd">final</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"a"</span><span class="p">;</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">String</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"a"</span><span class="p">;</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">s1</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">s2</span><span class="p">);</span><span class="w">           </span><span class="c1">// ?</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">s1</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">s2</span><span class="p">.</span><span class="na">intern</span><span class="p">());</span><span class="w">  </span><span class="c1">// ?</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"b"</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"ab"</span><span class="p">);</span><span class="w">    </span><span class="c1">// ?</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">y</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"b"</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"ab"</span><span class="p">);</span><span class="w">    </span><span class="c1">// ?</span>
+</code></pre></div>
+<p><strong>Predict:</strong> four true/false answers.</p>
+<details class="success">
+<summary>👀 Reveal the answer</summary>
+<p><strong><code>false</code>, <code>true</code>, <code>true</code>, <code>false</code>.</strong></p>
+<p><strong>Why:</strong></p>
+<ul>
+<li>Literals like <code>"hi"</code> live once in the <strong>string pool</strong>, and <code>new String</code> always makes a fresh copy → different objects.</li>
+<li><code>intern()</code> returns the pooled one → the same object as <code>s1</code>.</li>
+<li><code>x</code> is <code>final</code> with a literal value, so it's a <strong>compile-time constant</strong>. The <em>compiler</em> glues <code>x + "b"</code> into the pooled literal <code>"ab"</code>.</li>
+<li><code>y</code> isn't final, so the gluing happens at runtime and produces a new object.</li>
+</ul>
+<blockquote>
+<p>🎤 <strong>Say it:</strong> "Always compare strings with <code>equals</code>. <code>==</code> only tells you whether two references happen to point at the same pooled object."</p>
+</blockquote>
+<details class="info">
+<summary>📖 Read more: the string pool and why strings are immutable</summary>
+<p><strong>The string pool.</strong> Every string <em>literal</em> in your code is stored once in a JVM-wide table, and every occurrence of the same literal points at that one object. Programs repeat literals constantly, so this saves a lot of memory. Since Java 7 the pool lives on the normal heap (before that it was in PermGen, a small fixed-size area that could run out), so unused pooled strings are garbage-collected.</p>
+<p><strong><code>new String("hi")</code> creates two objects:</strong> the pooled literal <code>"hi"</code> (if not already there) and a fresh heap copy. There's almost never a reason to write it.</p>
+<p><strong>Constant folding.</strong> If every part of a <code>+</code> expression is a compile-time constant (a literal, or a <code>final</code> variable initialized with a literal), the compiler does the concatenation itself and writes the result into the <code>.class</code> file as a literal. If any part is a normal variable, its value is only known at runtime, so the concatenation runs then and creates a new, unpooled object.</p>
+<p><strong>Why strings are immutable</strong> (a favourite interview question):</p>
+<ul>
+<li><strong>Security:</strong> a validated file path or class name can't be changed between the check and the use.</li>
+<li><strong>Thread safety:</strong> an object that never changes can be shared between threads without locks.</li>
+<li><strong>Hashing:</strong> a string's hash can never change, so it's a safe map key (no Card 2 problem), and <code>String</code> caches its hash after the first call.</li>
+<li><strong>The pool itself:</strong> many variables can share one pooled object only because none of them can change it under the others.</li>
+</ul>
+<p><strong>Building strings in a loop:</strong> because strings are immutable, <code>s += x</code> creates a new string and copies all previous characters on every iteration, which is <code>O(n²)</code>. <code>StringBuilder</code> appends into one growable buffer, which is <code>O(n)</code>. <code>StringBuffer</code> does the same but synchronizes every call, wasted cost when only one thread builds the string, so it survives only in legacy code.</p>
+</details>
+</details>
+<hr />
+<h2 id="card-6-the-bank-error">Card 6 · The bank error 🏦<a class="headerlink" href="#card-6-the-bank-error" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="mf">0.1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">0.2</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mf">0.3</span><span class="p">);</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">BigDecimal</span><span class="p">(</span><span class="s">"2.0"</span><span class="p">).</span><span class="na">equals</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">BigDecimal</span><span class="p">(</span><span class="s">"2.00"</span><span class="p">)));</span>
+</code></pre></div>
+<p><strong>Predict:</strong> both lines.</p>
+<details class="success">
+<summary>👀 Reveal the answer</summary>
+<p><strong><code>false</code>, <code>false</code>.</strong> Both are surprises.</p>
+<p><strong>Why:</strong></p>
+<ul>
+<li><code>double</code> is binary, and 0.1 can't be stored exactly (just as 1/3 can't be written exactly in decimal). The sum is <code>0.30000000000000004</code>.</li>
+<li><code>BigDecimal.equals</code> compares the value <strong>and the number of decimal places</strong> (scale): <code>2.0</code> has 1, <code>2.00</code> has 2. Use <code>compareTo(...) == 0</code> to compare amounts.</li>
+</ul>
+<p><strong>Bonus trap:</strong> <code>new BigDecimal(0.1)</code> gives <code>0.1000000000000000055511…</code>, because it copies the already-broken double. Always build money from a <strong>String</strong>.</p>
+<details class="info">
+<summary>📖 Read more: doing money right</summary>
+<p><strong>Why binary can't hold 0.1.</strong> A <code>double</code> stores a number as a sum of powers of two (½, ¼, ⅛, …). 0.1 would need an infinite series of them, so it's rounded to the nearest representable value. Each rounding error is tiny, but they add up, which is why <code>0.1 + 0.2</code> lands slightly above <code>0.3</code>. Never use <code>float</code>/<code>double</code> for money; use <code>BigDecimal</code>, or store amounts as whole minor units (<code>long</code> cents).</p>
+<p><strong>Three ways to create a <code>BigDecimal</code>:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>new BigDecimal("0.1")</code></td>
+<td>exactly 0.1 ✅</td>
+</tr>
+<tr>
+<td><code>BigDecimal.valueOf(0.1)</code></td>
+<td>exactly 0.1 ✅ (goes through <code>Double.toString</code>, which yields <code>"0.1"</code>)</td>
+</tr>
+<tr>
+<td><code>new BigDecimal(0.1)</code></td>
+<td><code>0.1000000000000000055511151231257827…</code> ❌</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Scale.</strong> A <code>BigDecimal</code> is an unscaled integer plus a scale: <code>2.0</code> is <code>20</code> with scale 1, <code>2.00</code> is <code>200</code> with scale 2. <code>equals</code> treats them as different because they carry different precision. <code>compareTo</code> compares only the numeric value. A consequence that shows up in MCQs: a <code>HashSet&lt;BigDecimal&gt;</code> (uses <code>equals</code>) can hold both <code>2.0</code> and <code>2.00</code>, while a <code>TreeSet</code> (uses <code>compareTo</code>) keeps only one.</p>
+<p><strong>Practical rule:</strong> normalise the scale when you create amounts (<code>amount.setScale(2, RoundingMode.HALF_EVEN)</code>), and you can then use <code>equals</code> safely, for example as map keys.</p>
+</details>
+</details>
+<hr />
+<h2 id="card-7-math-that-lies">Card 7 · Math that lies 🧮<a class="headerlink" href="#card-7-math-that-lies" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">Integer</span><span class="p">.</span><span class="na">MAX_VALUE</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">Math</span><span class="p">.</span><span class="na">abs</span><span class="p">(</span><span class="n">Integer</span><span class="p">.</span><span class="na">MIN_VALUE</span><span class="p">));</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="o">-</span><span class="mi">7</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="o">-</span><span class="mi">7</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+</code></pre></div>
+<p><strong>Predict:</strong> four numbers.</p>
+<details class="success">
+<summary>👀 Reveal the answer</summary>
+<p><strong><code>-2147483648</code>, <code>-2147483648</code>, <code>-3</code>, <code>-1</code>.</strong></p>
+<p><strong>Why:</strong></p>
+<ul>
+<li><code>int</code> overflow <strong>wraps around silently</strong>, like a car odometer.</li>
+<li>+2,147,483,648 doesn't fit in an <code>int</code>, so <code>abs</code> wraps back to the same negative number.</li>
+<li>Integer division <strong>cuts off toward zero</strong> (-3.5 → -3); it doesn't round down.</li>
+<li>The remainder keeps the sign of the left side. So <code>n % 2 == 1</code> is a <strong>broken</strong> odd-number check for negative numbers; use <code>n % 2 != 0</code>.</li>
+</ul>
+<p><strong>Fix for overflow:</strong> <code>Math.addExact(a, b)</code> throws instead of wrapping.</p>
+<details class="info">
+<summary>📖 Read more: two's complement and safe arithmetic</summary>
+<p><strong>Why it wraps.</strong> <code>int</code> is 32-bit <em>two's complement</em>: the range is -2,147,483,648 to +2,147,483,647. There's one more negative number than positive, which is why <code>Math.abs(Integer.MIN_VALUE)</code> has no positive result to return. Adding 1 to the maximum flips the top (sign) bit, landing on the minimum. The JVM does no overflow check, for speed.</p>
+<p><strong>Where it bites in real code:</strong> counters and IDs that grow forever, <code>a * b</code> when computing sizes or money in cents, <code>(low + high) / 2</code> in binary search (overflows for large indexes; use <code>low + (high - low) / 2</code> or <code>(low + high) &gt;&gt;&gt; 1</code>), and converting a <code>long</code> to <code>int</code> with a cast, which silently keeps only the low 32 bits.</p>
+<p><strong>Safe alternatives:</strong> <code>Math.addExact</code>, <code>subtractExact</code>, <code>multiplyExact</code>, <code>incrementExact</code> and <code>toIntExact</code> all throw <code>ArithmeticException</code> on overflow. Use <code>long</code> or <code>BigInteger</code> when values can genuinely get large.</p>
+<p><strong>Division and remainder.</strong> Java guarantees <code>(a / b) * b + (a % b) == a</code>. Since <code>-7 / 2</code> is <code>-3</code>, the remainder must be <code>-7 - (-3 × 2) = -1</code>. If you need mathematical "floor" behaviour (e.g. for wrapping an index around a circular buffer), use <code>Math.floorDiv(-7, 2)</code> = <code>-4</code> and <code>Math.floorMod(-7, 2)</code> = <code>1</code>.</p>
+</details>
+</details>
+<hr />
+<h2 id="card-8-the-method-that-couldnt-replace-you">Card 8 · The method that couldn't replace you 🔁<a class="headerlink" href="#card-8-the-method-that-couldnt-replace-you" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">rename</span><span class="p">(</span><span class="n">Person</span><span class="w"> </span><span class="n">p</span><span class="p">)</span><span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="na">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Zed"</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">replace</span><span class="p">(</span><span class="n">Person</span><span class="w"> </span><span class="n">p</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Person</span><span class="p">(</span><span class="s">"Q"</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="n">Person</span><span class="w"> </span><span class="n">ana</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Person</span><span class="p">(</span><span class="s">"Ana"</span><span class="p">);</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="n">rename</span><span class="p">(</span><span class="n">ana</span><span class="p">);</span><span class="w">   </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">ana</span><span class="p">.</span><span class="na">name</span><span class="p">);</span><span class="w">  </span><span class="c1">// ?</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="n">replace</span><span class="p">(</span><span class="n">ana</span><span class="p">);</span><span class="w">  </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">ana</span><span class="p">.</span><span class="na">name</span><span class="p">);</span><span class="w">  </span><span class="c1">// ?</span>
+</code></pre></div>
+<p><strong>Predict:</strong> both names.</p>
+<details class="success">
+<summary>👀 Reveal the answer</summary>
+<p><strong><code>Zed</code>, then <code>Zed</code>.</strong></p>
+<p><strong>Why:</strong> Java copies the <em>reference</em> (think: a note with the object's address) into <code>p</code>.</p>
+<ul>
+<li><code>rename</code> follows the address and edits the real object → you see the change.</li>
+<li><code>replace</code> just writes a new address on <strong>its own copy of the note</strong>. Your <code>ana</code> note is untouched.</li>
+</ul>
+<blockquote>
+<p>🎤 <strong>Say it:</strong> "Java is always pass-by-value. For objects, the value copied is the reference, so you can mutate the object but not reassign the caller's variable."</p>
+</blockquote>
+<details class="info">
+<summary>📖 Read more: stack, heap and the proof</summary>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>  STACK (method frames)              HEAP
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>┌────────────────────────┐
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>│ main:    ana ──────────┼──┐
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>└────────────────────────┘  │     ┌──────────────────────┐
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>┌────────────────────────┐  ├────►│ Person{name="Zed"}   │
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>│ rename:  p  (a copy) ──┼──┘     └──────────────────────┘
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>└────────────────────────┘
+</code></pre></div>
+<p>A variable of an object type doesn't hold the object; it holds a <strong>reference</strong>, a small value telling the JVM where the object lives on the heap. Calling a method copies that value into the parameter, so <code>ana</code> and <code>p</code> are two separate variables holding the same address.</p>
+<p><strong>The proof that it isn't pass-by-reference:</strong> in a true pass-by-reference language (C++ with <code>Person&amp;</code>, C# with <code>ref</code>), <code>replace</code> would make the caller's variable point at the new <code>Person("Q")</code>. In Java it never does, for any type.</p>
+<p><strong>Practical consequences:</strong></p>
+<ul>
+<li>A method can't "return" a new object through a parameter. Return it instead.</li>
+<li>Passing a mutable object (a <code>List</code>, an entity) lets the method change it behind your back. That's why immutable types and defensive copies (<code>List.copyOf</code>) matter.</li>
+<li>Primitives behave the same way: the method gets a copy of the number, so changing it never affects the caller.</li>
+</ul>
+</details>
+</details>
+<hr />
+<h2 id="card-9-the-finally-that-ate-the-answer">Card 9 · The finally that ate the answer 🍽️<a class="headerlink" href="#card-9-the-finally-that-ate-the-answer" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="kd">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">f</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">    </span><span class="k">try</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">    </span><span class="k">finally</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="p">}</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="kd">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">g</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="w">    </span><span class="k">try</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">x</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="w">    </span><span class="k">finally</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="p">}</span>
+</code></pre></div>
+<p><strong>Predict:</strong> <code>f()</code> and <code>g()</code>.</p>
+<details class="success">
+<summary>👀 Reveal the answer</summary>
+<p><strong><code>2</code> and <code>1</code>.</strong></p>
+<p><strong>Why:</strong></p>
+<ul>
+<li>In <code>f</code>, the value of <code>return 1</code> is saved, then <code>finally</code> runs, and its own <code>return 2</code> <strong>replaces</strong> it. If <code>try</code> had thrown an exception, a <code>return</code> in <code>finally</code> would silently <strong>swallow</strong> it too. Never return from <code>finally</code>.</li>
+<li>In <code>g</code>, the value <code>1</code> was already saved when <code>return x</code> ran. Changing the variable afterwards doesn't touch the saved copy.</li>
+</ul>
+<p><strong>When does <code>finally</code> <em>not</em> run?</strong> Only if the JVM itself stops: <code>System.exit()</code>, a killed process, or a crash.</p>
+<details class="info">
+<summary>📖 Read more: what really happens on the way out</summary>
+<p><strong>The order of events</strong> for <code>return expr;</code> inside <code>try</code>:</p>
+<ol>
+<li>Evaluate <code>expr</code> and store the result in a hidden slot.</li>
+<li>Run the <code>finally</code> block.</li>
+<li>Return the value in the hidden slot, unless <code>finally</code> itself returned or threw, in which case that wins.</li>
+</ol>
+<p>That's why <code>g()</code> returns <code>1</code>: the slot already holds <code>1</code> before <code>x = 5</code> runs. But if the saved value is a <strong>reference</strong> to a mutable object, and <code>finally</code> mutates that object (e.g. <code>list.add("x")</code>), the caller <em>does</em> see the change, because the slot and the variable point at the same object.</p>
+<p><strong>Why <code>return</code> in <code>finally</code> is dangerous:</strong> if the <code>try</code> threw an exception, the JVM was about to propagate it. A <code>return</code> in <code>finally</code> discards the exception, so the caller sees a normal result and never learns something failed. Throwing from <code>finally</code> has the same effect: the new exception replaces the original. Most linters flag both.</p>
+<p><strong><code>finally</code> runs on</strong> normal completion, <code>return</code>, <code>break</code>, <code>continue</code> and exceptions. <strong>It does not run</strong> when the JVM stops: <code>System.exit()</code>, <code>Runtime.halt()</code>, <code>kill -9</code>, power loss, a fatal JVM crash. If data must survive those, write it to durable storage; don't rely on <code>finally</code>.</p>
+<p><strong>Checked vs unchecked exceptions, in one paragraph:</strong> checked exceptions (<code>IOException</code>, <code>SQLException</code>) must be caught or declared, because they're expected failures a caller can recover from. Unchecked ones (<code>RuntimeException</code> and subclasses, plus <code>Error</code>) don't, because they usually mean bugs or JVM trouble. Spring rolls back transactions only on unchecked exceptions by default (see <a href="../../spring/04-transactions/">Transactions</a>). And <code>catch</code> blocks are checked top to bottom, so catching <code>Exception</code> before <code>IOException</code> is a compile error: the second block could never run.</p>
+</details>
+</details>
+<hr />
+<h2 id="card-10-who-gets-the-null">Card 10 · Who gets the null? 🎯<a class="headerlink" href="#card-10-who-gets-the-null" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="kt">void</span><span class="w"> </span><span class="nf">m</span><span class="p">(</span><span class="n">Object</span><span class="w"> </span><span class="n">o</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"Object"</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="kt">void</span><span class="w"> </span><span class="nf">m</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"String"</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="n">m</span><span class="p">(</span><span class="kc">null</span><span class="p">);</span>
+</code></pre></div>
+<p><strong>Predict:</strong> <code>Object</code>, <code>String</code>, or a compile error?</p>
+<details class="success">
+<summary>👀 Reveal the answer</summary>
+<p><strong><code>String</code>.</strong></p>
+<p><strong>Why:</strong> <code>null</code> fits both, so the compiler picks the <strong>most specific</strong>: <code>String</code> is a kind of <code>Object</code>. If the overloads were <code>m(String)</code> and <code>m(Integer)</code>, neither is more specific, so the call is a <strong>compile error</strong> (ambiguous).</p>
+<p><strong>Sibling trap:</strong> static methods aren't overridden but <em>hidden</em>. With <code>Parent p = new Child(); p.staticMethod()</code>, <strong>Parent's</strong> version runs, because the compiler decides from the declared type.</p>
+<details class="info">
+<summary>📖 Read more: compile-time vs runtime choice</summary>
+<p><strong>Overloading</strong> = same name, different parameter lists, usually in the same class. The <strong>compiler</strong> picks one, using the <strong>declared</strong> types of the arguments. So <code>Object o = "hi"; m(o);</code> calls <code>m(Object)</code>, even though the object really is a <code>String</code>: the compiler only sees <code>Object</code>.</p>
+<p><strong>Overriding</strong> = a subclass replaces an inherited instance method with the same signature. The <strong>JVM</strong> picks the implementation <strong>at runtime</strong>, from the actual object's class (<em>dynamic dispatch</em>). So <code>Animal a = new Dog(); a.speak();</code> runs <code>Dog.speak()</code>.</p>
+<p><strong>Static methods are hidden.</strong> They belong to the class, not an object, so there's no object to dispatch on: the declared type decides. Putting <code>@Override</code> on a static method is a compile error, which is a quick way to prove it.</p>
+<p><strong>Fields are never polymorphic.</strong> If parent and child both declare a field <code>name</code>, <code>parentRef.name</code> reads the parent's field, because field access is also resolved from the declared type. One more reason to keep fields <code>private</code> and expose them through methods.</p>
+<p><strong>Fixing an ambiguous call:</strong> cast the argument to pick an overload, <code>m((String) null)</code>.</p>
+<p><strong>A real-world cousin of this trap:</strong> <code>List&lt;Integer&gt;.remove(1)</code> removes the element at <strong>index 1</strong>, not the value 1. The <code>int</code> argument matches <code>remove(int index)</code> exactly, without boxing, so the compiler prefers it over <code>remove(Object)</code>. Write <code>list.remove(Integer.valueOf(1))</code> to remove the value.</p>
+</details>
+</details>
+<hr />
+<h2 id="card-11-the-overloads-that-cant-exist">Card 11 · The overloads that can't exist 👻<a class="headerlink" href="#card-11-the-overloads-that-cant-exist" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="kt">void</span><span class="w"> </span><span class="nf">process</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">xs</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="kt">void</span><span class="w"> </span><span class="nf">process</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">xs</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span>
+</code></pre></div>
+<p><strong>Predict:</strong> does it compile?</p>
+<details class="success">
+<summary>👀 Reveal the answer</summary>
+<p><strong>No:</strong> "Both methods have the same erasure."</p>
+<p><strong>Why:</strong> generic types exist only for the compiler. After checking, it <strong>erases</strong> them, so both methods become <code>process(List)</code> in the bytecode, a duplicate. For the same reason <code>new T()</code> and <code>instanceof List&lt;String&gt;</code> are impossible: at runtime nobody knows what <code>T</code> was.</p>
+<p><strong>Quick-fire:</strong> which list can you <strong>add</strong> an <code>Integer</code> to: <code>List&lt;? extends Number&gt;</code> or <code>List&lt;? super Integer&gt;</code>?
+→ <strong><code>? super Integer</code></strong>. Remember <strong>PECS</strong>: <em>Producer Extends</em> (you read from it), <em>Consumer Super</em> (you write into it).</p>
+<details class="info">
+<summary>📖 Read more: erasure, invariance and PECS</summary>
+<p><strong>Why erasure exists.</strong> Generics arrived in Java 5. Erasing them meant code compiled before generics kept working with the new generic libraries, with no change to the JVM. The compiler checks types, then removes them and inserts casts where you read elements.</p>
+<p><strong>What you can't do because the runtime doesn't know <code>T</code>:</strong></p>
+<ul>
+<li>Overload on type arguments (this card).</li>
+<li><code>new T()</code>: pass a <code>Supplier&lt;T&gt;</code> or <code>Class&lt;T&gt;</code> instead.</li>
+<li><code>instanceof List&lt;String&gt;</code>: only <code>instanceof List&lt;?&gt;</code> is allowed.</li>
+<li><code>new T[10]</code>: generic arrays can't be created directly.</li>
+</ul>
+<p><strong>Generics are invariant: <code>List&lt;String&gt;</code> is not a <code>List&lt;Object&gt;</code>.</strong> If it were, you could write <code>List&lt;Object&gt; objs = strings; objs.add(42);</code> and a number would sneak into a list of strings. The compiler forbids the assignment.</p>
+<p><strong>Arrays are covariant</strong>, an older design choice: <code>String[]</code> <em>is</em> an <code>Object[]</code>. So Java checks every array store at runtime instead. <code>Object[] arr = new String[1]; arr[0] = 1;</code> compiles but throws <code>ArrayStoreException</code>.</p>
+<p><strong>PECS in detail:</strong></p>
+<ul>
+<li><code>List&lt;? extends Number&gt;</code> = "a list of <em>some</em> subtype of <code>Number</code>" (maybe <code>List&lt;Integer&gt;</code>, maybe <code>List&lt;Double&gt;</code>). <strong>Reading</strong> is safe (you always get a <code>Number</code>). <strong>Adding</strong> is rejected (except <code>null</code>), because the compiler can't know which type the real list holds.</li>
+<li><code>List&lt;? super Integer&gt;</code> = "a list of <code>Integer</code> or a supertype" (<code>List&lt;Integer&gt;</code>, <code>List&lt;Number&gt;</code>, <code>List&lt;Object&gt;</code>). <strong>Adding an <code>Integer</code></strong> is safe, since all of them can hold one. <strong>Reading</strong> gives only <code>Object</code>.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="kd">static</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="nf">sum</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;?</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Number</span><span class="o">&gt;</span><span class="w"> </span><span class="n">xs</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">   </span><span class="c1">// producer: we only read</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">xs</span><span class="p">.</span><span class="na">stream</span><span class="p">().</span><span class="na">mapToDouble</span><span class="p">(</span><span class="n">Number</span><span class="p">::</span><span class="n">doubleValue</span><span class="p">).</span><span class="na">sum</span><span class="p">();</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="p">}</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">fill</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;?</span><span class="w"> </span><span class="kd">super</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">out</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">     </span><span class="c1">// consumer: we only write</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="w">    </span><span class="n">out</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="mi">42</span><span class="p">);</span>
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="p">}</span>
+</code></pre></div>
+<p>The JDK's textbook example: <code>Collections.copy(List&lt;? super T&gt; dest, List&lt;? extends T&gt; src)</code>.</p>
+</details>
+</details>
+<hr />
+<h2 id="card-12-two-exceptions-one-winner">Card 12 · Two exceptions, one winner 🥊<a class="headerlink" href="#card-12-two-exceptions-one-winner" title="Permanent link">&para;</a></h2>
+<p>A try-with-resources body throws <code>IOException("body")</code>, and then <code>close()</code> throws <code>IOException("close")</code>.</p>
+<p><strong>Predict:</strong> which one reaches the caller?</p>
+<details class="success">
+<summary>👀 Reveal the answer</summary>
+<p><strong><code>"body"</code>.</strong> <code>"close"</code> is attached to it as a <strong>suppressed</strong> exception (<code>e.getSuppressed()</code>).</p>
+<p><strong>Why:</strong> the body's exception is the real problem; the close failure is a side effect. Nothing is lost. (The old manual <code>try/finally { close(); }</code> got this backwards and hid the real error.) Resources also close in <strong>reverse</strong> order, because later ones depend on earlier ones.</p>
+<details class="info">
+<summary>📖 Read more: how try-with-resources works</summary>
+<p>Any object implementing <code>AutoCloseable</code> declared in <code>try (...)</code> is closed automatically when the block ends, normally or by exception:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="k">try</span><span class="w"> </span><span class="p">(</span><span class="n">Connection</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ds</span><span class="p">.</span><span class="na">getConnection</span><span class="p">();</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="w">     </span><span class="n">PreparedStatement</span><span class="w"> </span><span class="n">ps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">c</span><span class="p">.</span><span class="na">prepareStatement</span><span class="p">(</span><span class="n">sql</span><span class="p">))</span><span class="w"> </span><span class="p">{</span><span class="w">   </span><span class="c1">// ps depends on c</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="w">    </span><span class="p">...</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="p">}</span><span class="w">   </span><span class="c1">// closes ps first, then c</span>
+</code></pre></div>
+<p><strong>Reverse order</strong> matters because later resources are often built from earlier ones: closing the connection first would leave the statement pointing at a dead connection.</p>
+<p><strong>Suppressed exceptions.</strong> If the body throws and then <code>close()</code> throws too, Java keeps the body's exception as the main one and calls <code>addSuppressed</code> with the <code>close()</code> exception, so logs show both. If only <code>close()</code> throws, that exception propagates normally.</p>
+<p><strong>Why the old pattern was broken:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="n">InputStream</span><span class="w"> </span><span class="n">in</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kd">open</span><span class="p">();</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="k">try</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">read</span><span class="p">(</span><span class="n">in</span><span class="p">);</span><span class="w"> </span><span class="p">}</span><span class="w">            </span><span class="c1">// throws "body"</span>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="k">finally</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">in</span><span class="p">.</span><span class="na">close</span><span class="p">();</span><span class="w"> </span><span class="p">}</span><span class="w">      </span><span class="c1">// throws "close", which REPLACES "body"</span>
+</code></pre></div>
+<p>The caller saw only the less useful <code>close</code> error. try-with-resources was added in Java 7 largely to fix this.</p>
+</details>
+</details>
+<hr />
+<h2 id="card-13-the-final-list-that-changed">Card 13 · The final list that changed 🧊<a class="headerlink" href="#card-13-the-final-list-that-changed" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="kd">final</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="n">names</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="s">"Ana"</span><span class="p">);</span>
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">names</span><span class="p">);</span>
+</code></pre></div>
+<p><strong>Predict:</strong> does it compile?</p>
+<details class="success">
+<summary>👀 Reveal the answer</summary>
+<p><strong>Yes, and it prints <code>[Ana]</code>.</strong></p>
+<p><strong>Why:</strong> <code>final</code> locks the <strong>variable</strong> (it can't point at another list), not the <strong>object</strong>. For a list nobody can change, use <code>List.of(...)</code> or <code>List.copyOf(...)</code>.</p>
+<details class="info">
+<summary>📖 Read more: final, finally, finalize and friends</summary>
+<table>
+<thead>
+<tr>
+<th>Keyword</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>final</code></td>
+<td>On a <strong>variable</strong>: assigned only once. On a <strong>method</strong>: can't be overridden. On a <strong>class</strong>: can't be extended (<code>String</code> is final, so nobody can create a mutable subclass of it).</td>
+</tr>
+<tr>
+<td><code>finally</code></td>
+<td>A block after <code>try</code>/<code>catch</code> that runs however the <code>try</code> ends. Used for cleanup.</td>
+</tr>
+<tr>
+<td><code>finalize()</code></td>
+<td>A method the GC used to call before reclaiming an object. Deprecated for removal: it runs at an unpredictable time or never, slows GC, and can resurrect objects. Use try-with-resources, or <code>java.lang.ref.Cleaner</code> as a safety net.</td>
+</tr>
+<tr>
+<td><code>static</code></td>
+<td>Belongs to the class, one copy shared by all instances. A <strong>static nested class</strong> holds no link to an outer object; a non-static <strong>inner class</strong> silently keeps the outer instance alive, a common memory leak.</td>
+</tr>
+<tr>
+<td><code>transient</code></td>
+<td>Skipped by Java serialization (<code>ObjectOutputStream</code>); gets its default value after deserialization. Jackson ignores it unless configured to honour it.</td>
+</tr>
+<tr>
+<td><code>volatile</code></td>
+<td>Writes are immediately visible to other threads, and accesses aren't reordered around it. It does <strong>not</strong> make <code>count++</code> atomic. See <a href="../03-concurrency/">Concurrency</a>.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Making a truly immutable class</strong>, and why each step is needed:</p>
+<ul>
+<li><strong><code>final</code> class:</strong> otherwise a subclass could add mutable state.</li>
+<li><strong><code>private final</code> fields:</strong> no outside writes, no reassignment after construction, and safe publication to other threads.</li>
+<li><strong>No setters.</strong></li>
+<li><strong>Defensive copies:</strong> if the constructor stores a <code>List</code> the caller passed in, the caller can still change it later. Copy it on the way in (<code>this.items = List.copyOf(items);</code>), and never return an internal mutable object from a getter.</li>
+</ul>
+</details>
+</details>
+<hr />
+<h2 id="score-yourself">🏁 Score yourself<a class="headerlink" href="#score-yourself" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>11–13:</strong> this page is done; move on.</li>
+<li><strong>7–10:</strong> reread only the cards you missed, tomorrow.</li>
+<li><strong>0–6:</strong> perfect, that's why you're practising. Redo the page in 2 days. Spaced repetition beats rereading.</li>
+</ul>
+<h2 id="related">Related<a class="headerlink" href="#related" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../02-collections-internals/">Collections internals</a>: how <code>HashMap</code> uses <code>hashCode</code> and <code>equals</code> inside, and what happens when buckets get crowded.</li>
+<li><a href="../05-modern-java/">Modern Java</a>: records generate correct <code>equals</code>/<code>hashCode</code>/<code>toString</code> for you.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../../start-here/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Start here">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Start here
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../02-collections-internals/" class="md-footer__link md-footer__link--next" aria-label="Next: Collections internals">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Collections internals
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.indexes", "navigation.top", "navigation.footer", "search.highlight", "content.code.copy", "toc.follow"], "search": "../../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.525ec568.min.js"></script>
+      
+        <script src="../../assets/js/anim-defs.js"></script>
+      
+        <script src="../../assets/js/animations.js"></script>
+      
+        <script src="../../assets/js/experiment.js"></script>
+      
+    
+  </body>
+</html>

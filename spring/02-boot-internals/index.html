@@ -1,0 +1,1728 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A free interview handbook for Java, the JVM and Spring Boot. Every topic starts with the mental model, shows where people get it wrong, and ends with practice MCQs.">
+      
+      
+      
+      
+        <link rel="prev" href="../01-ioc-di/">
+      
+      
+        <link rel="next" href="../03-proxies-aop/">
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.39">
+    
+    
+      
+        <title>Spring Boot internals - Java & Spring Boot, Step by Step</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.8c3ca2c6.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/css/experiment.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#spring-boot-internals-8-puzzles" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Java &amp; Spring Boot, Step by Step" class="md-header__button md-logo" aria-label="Java & Spring Boot, Step by Step" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Java & Spring Boot, Step by Step
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Spring Boot internals
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/khanhafizurrahman32/java-spring-interview-step-by-step" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    java-spring-interview-step-by-step
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../.." class="md-tabs__link">
+          
+  
+    
+  
+  Home
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../java/01-core-language/" class="md-tabs__link">
+          
+  
+    
+  
+  Java
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../jvm/01-memory/" class="md-tabs__link">
+          
+  
+    
+  
+  JVM
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../01-ioc-di/" class="md-tabs__link">
+          
+  
+    
+  
+  Spring
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../practice/mock-test/" class="md-tabs__link">
+          
+  
+    
+  
+  Practice
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../experiment/" class="md-tabs__link">
+        
+  
+    
+  
+  🧪 Experiment
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Java &amp; Spring Boot, Step by Step" class="md-nav__button md-logo" aria-label="Java & Spring Boot, Step by Step" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Java & Spring Boot, Step by Step
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/khanhafizurrahman32/java-spring-interview-step-by-step" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    java-spring-interview-step-by-step
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../.." class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1" id="__nav_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            Home
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../start-here/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Start here
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Java
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            Java
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../java/01-core-language/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Core language traps
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../java/02-collections-internals/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Collections internals
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../java/03-concurrency/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Concurrency
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../java/04-streams/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Streams & functional
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../java/05-modern-java/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Modern Java (8 to 21+)
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    JVM
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            JVM
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jvm/01-memory/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Memory & class loading
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jvm/02-garbage-collection/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Garbage collection
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../jvm/03-performance-troubleshooting/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    JIT, tools & troubleshooting
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Spring
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            Spring
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-ioc-di/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    IoC, DI & bean lifecycle
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    Spring Boot internals
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    Spring Boot internals
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#card-1-your-bean-vs-boots-bean" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 1 · Your bean vs Boot's bean 🥊
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-2-the-service-nobody-found" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 2 · The service nobody found 🔍
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-3-three-ports-one-winner" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 3 · Three ports, one winner 🔌
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-4-value-or-configurationproperties" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 4 · @Value or @ConfigurationProperties? ⚙️
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-5-the-fake-payment-gateway-in-production" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 5 · The fake payment gateway in production 💳
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-6-what-can-the-world-see" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 6 · What can the world see? 👀
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-7-the-upgrade-that-broke-every-import" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 7 · The upgrade that broke every import 📦
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-8-deploys-that-drop-requests" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 8 · Deploys that drop requests 🚧
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#score-yourself" class="md-nav__link">
+    <span class="md-ellipsis">
+      🏁 Score yourself
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#related" class="md-nav__link">
+    <span class="md-ellipsis">
+      Related
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-proxies-aop/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Proxies & AOP
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-transactions/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Transactions
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-jpa-pitfalls/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    JPA & Hibernate pitfalls
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-security/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Spring Security
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07-web-testing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Web, validation & testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Practice
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            Practice
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/mock-test/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Mixed mock test (40 MCQs)
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/cheat-sheet/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    One-page cheat sheet
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../experiment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    🧪 Experiment
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#card-1-your-bean-vs-boots-bean" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 1 · Your bean vs Boot's bean 🥊
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-2-the-service-nobody-found" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 2 · The service nobody found 🔍
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-3-three-ports-one-winner" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 3 · Three ports, one winner 🔌
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-4-value-or-configurationproperties" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 4 · @Value or @ConfigurationProperties? ⚙️
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-5-the-fake-payment-gateway-in-production" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 5 · The fake payment gateway in production 💳
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-6-what-can-the-world-see" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 6 · What can the world see? 👀
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-7-the-upgrade-that-broke-every-import" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 7 · The upgrade that broke every import 📦
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-8-deploys-that-drop-requests" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 8 · Deploys that drop requests 🚧
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#score-yourself" class="md-nav__link">
+    <span class="md-ellipsis">
+      🏁 Score yourself
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#related" class="md-nav__link">
+    <span class="md-ellipsis">
+      Related
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="spring-boot-internals-8-puzzles">Spring Boot internals: 8 puzzles<a class="headerlink" href="#spring-boot-internals-8-puzzles" title="Permanent link">&para;</a></h1>
+<div class="ab-page" data-topic="boot" data-kind="cards"></div>
+
+<div class="admonition tip">
+<p class="admonition-title">How to use this page</p>
+<p>Each card takes about <strong>2 minutes</strong>. Read the puzzle, <strong>commit to an answer out loud</strong>, then click <strong>Reveal the answer</strong>. Open <strong>Read more</strong> only if you want the full story. In format <strong>C</strong>, one card also has a step-through animation: use <strong>Next</strong> and <strong>Back</strong> at your own pace.</p>
+</div>
+<hr />
+<h2 id="card-1-your-bean-vs-boots-bean">Card 1 · Your bean vs Boot's bean 🥊<a class="headerlink" href="#card-1-your-bean-vs-boots-bean" title="Permanent link">&para;</a></h2>
+<p>You add <code>spring-boot-starter-data-jpa</code> and declare your own <code>DataSource</code> bean.</p>
+<p><strong>Predict:</strong> do you end up with two <code>DataSource</code> beans, a startup error, or just yours?</p>
+<div class="anim" data-anim="autoconfig"></div>
+
+<details class="success">
+<summary>👀 Reveal the answer</summary>
+<p><strong>Just yours.</strong></p>
+<p><strong>Why:</strong> Boot's auto-configuration is a set of ordinary configuration classes guarded by <strong>conditions</strong>. The <code>DataSource</code> one is marked <code>@ConditionalOnMissingBean</code>, and your configuration is processed <strong>first</strong>, so when Boot checks "is there already a DataSource?", the answer is yes, and it <strong>backs off</strong>.</p>
+<blockquote>
+<p>🎤 <strong>Say it:</strong> "Auto-configuration is conditional configuration that backs off when you define your own bean; --debug shows why each one matched."</p>
+</blockquote>
+<details class="info">
+<summary>📖 Read more: how auto-configuration is discovered</summary>
+<ul>
+<li><strong>Boot 2.7+ / 3.x</strong>: each auto-configure JAR lists its auto-configuration classes, one per line, in <code>META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports</code>. At startup Boot reads these files from every JAR on the classpath. That is how simply <em>adding a dependency</em> can add beans: the JAR brings its own list.</li>
+<li><strong>Older versions</strong> used <code>META-INF/spring.factories</code> under the key <code>EnableAutoConfiguration</code>. Boot 3 no longer reads auto-configurations from there, which matters when upgrading custom starters.</li>
+<li><strong>Each class is annotated <code>@AutoConfiguration</code></strong> (a <code>@Configuration</code> with <code>proxyBeanMethods = false</code> that also supports ordering via <code>before</code>/<code>after</code>) and guarded by conditions.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nd">@AutoConfiguration</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nd">@ConditionalOnClass</span><span class="p">(</span><span class="n">DataSource</span><span class="p">.</span><span class="na">class</span><span class="p">)</span><span class="w">                    </span><span class="c1">// skip this whole class unless DataSource is on the classpath</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nd">@ConditionalOnProperty</span><span class="p">(</span><span class="n">prefix</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"app.ds"</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"enabled"</span><span class="p">,</span><span class="w"> </span><span class="n">matchIfMissing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">)</span><span class="w"> </span><span class="c1">// on by default; app.ds.enabled=false turns it off</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">MyDataSourceAutoConfiguration</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="nd">@Bean</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="nd">@ConditionalOnMissingBean</span><span class="w">                             </span><span class="c1">// back off if the user already defined a DataSource bean</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="n">DataSource</span><span class="w"> </span><span class="nf">dataSource</span><span class="p">(</span><span class="n">DataSourceProperties</span><span class="w"> </span><span class="n">props</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">}</span>
+</code></pre></div>
+<p><code>@ConditionalOnClass</code> can safely reference a class that might not be on the classpath, because Boot reads the annotation's metadata from the bytecode without loading the class. That is how one auto-configure JAR can contain configurations for dozens of optional libraries.</p>
+<table>
+<thead>
+<tr>
+<th>Condition</th>
+<th>Matches when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@ConditionalOnClass</code> / <code>@ConditionalOnMissingClass</code></td>
+<td>A given class is / isn't on the classpath. Usually: "did the user add this library?"</td>
+</tr>
+<tr>
+<td><code>@ConditionalOnBean</code> / <code>@ConditionalOnMissingBean</code></td>
+<td>A bean of the given type (or name) already exists / doesn't exist. <code>OnMissingBean</code> is what lets your bean replace Boot's default.</td>
+</tr>
+<tr>
+<td><code>@ConditionalOnProperty</code></td>
+<td>A property has a given value (or exists). <code>matchIfMissing = true</code> means "on unless explicitly turned off".</td>
+</tr>
+<tr>
+<td><code>@ConditionalOnWebApplication</code></td>
+<td>The app is a servlet or reactive web application.</td>
+</tr>
+<tr>
+<td><code>@Profile</code></td>
+<td>A given profile is active (Spring core's own condition, also usable on your own beans).</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Disable an auto-configuration</strong> you don't want, e.g. you have a database driver on the classpath but don't want Boot to create a <code>DataSource</code>: <code>@SpringBootApplication(exclude = DataSourceAutoConfiguration.class)</code> or the property <code>spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration</code>.</p>
+<p><strong>Debug it</strong>: start with <code>--debug</code> (or set <code>debug=true</code>) to print the <strong>conditions evaluation report</strong>. It lists every auto-configuration under "Positive matches" (applied, with the reason) or "Negative matches" (skipped, with the exact failing condition, e.g. <code>@ConditionalOnClass did not find required class 'com.zaxxer.hikari.HikariDataSource'</code>). In a running app, the <code>/actuator/conditions</code> endpoint shows the same report.</p>
+</details>
+</details>
+<hr />
+<h2 id="card-2-the-service-nobody-found">Card 2 · The service nobody found 🔍<a class="headerlink" href="#card-2-the-service-nobody-found" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>com.acme.app.Application      ← @SpringBootApplication
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>com.acme.billing.BillingService ← @Service
+</code></pre></div>
+<p><strong>Predict:</strong> is <code>BillingService</code> registered as a bean?</p>
+<details class="success">
+<summary>👀 Reveal the answer</summary>
+<p><strong>No.</strong></p>
+<p><code>@SpringBootApplication</code> scans <strong>its own package and sub-packages</strong>: <code>com.acme.app</code> and below. <code>com.acme.billing</code> is a <em>sibling</em>, so it's never scanned, and injecting it fails with "No qualifying bean". Move the main class up to <code>com.acme</code>.</p>
+<blockquote>
+<p>🎤 <strong>Say it:</strong> "@SpringBootApplication = configuration + auto-configuration + component scan of the main class's package and below."</p>
+</blockquote>
+<details class="info">
+<summary>📖 Read more: what @SpringBootApplication contains</summary>
+<p>It is a shortcut that combines three annotations:</p>
+<ul>
+<li><strong><code>@SpringBootConfiguration</code></strong>: a specialised <code>@Configuration</code>, so the main class can contain <code>@Bean</code> methods. Tests use it to find the application's configuration automatically.</li>
+<li><strong><code>@EnableAutoConfiguration</code></strong>: turns on the auto-configuration mechanism described below.</li>
+<li><strong><code>@ComponentScan</code></strong> of <strong>the package of the annotated class and all its sub-packages</strong>: every <code>@Component</code>, <code>@Service</code>, <code>@Repository</code>, <code>@Controller</code> and <code>@Configuration</code> found there is registered as a bean.</li>
+</ul>
+<p>Classes <strong>outside</strong> that package tree are not scanned. With the main class in <code>com.acme.app</code>, a <code>@Service</code> in <code>com.acme.billing</code> is a <em>sibling</em> package, not a sub-package, so it's ignored, and you get "No qualifying bean of type ... available" at startup. That's a classic "my bean isn't found" bug. The fix is to put the main class in the <strong>root package</strong> (<code>com.acme</code>), so everything is below it, rather than adding <code>scanBasePackages</code> workarounds.</p>
+</details>
+</details>
+<hr />
+<h2 id="card-3-three-ports-one-winner">Card 3 · Three ports, one winner 🔌<a class="headerlink" href="#card-3-three-ports-one-winner" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>application.properties</code>: <code>server.port=8080</code></li>
+<li>Environment variable: <code>SERVER_PORT=9090</code></li>
+<li>Command line: <code>--server.port=7070</code></li>
+</ul>
+<p><strong>Predict:</strong> which port does the app use?</p>
+<details class="success">
+<summary>👀 Reveal the answer</summary>
+<p><strong>7070.</strong></p>
+<p>The closer a setting is to <em>this particular run</em>, the higher its priority: <strong>command line &gt; system properties &gt; environment variables &gt; config files</strong> (outside the JAR beating inside it). Without the command-line flag, the answer would be 9090.</p>
+<blockquote>
+<p>🎤 <strong>Say it:</strong> "Command-line args beat env vars, which beat config files; values packaged in the JAR are the lowest-priority defaults."</p>
+</blockquote>
+<details class="info">
+<summary>📖 Read more: the full precedence order</summary>
+<p>Boot reads the same property from many sources, and when several define it, <strong>the source higher in this list wins</strong> (simplified to the common sources):</p>
+<ol>
+<li><strong>Test properties</strong> (<code>@TestPropertySource</code>, <code>@SpringBootTest(properties = ...)</code>): tests must be able to override anything.</li>
+<li><strong>Command-line arguments</strong> (<code>--server.port=9000</code>): the most deliberate, per-run choice.</li>
+<li><strong><code>SPRING_APPLICATION_JSON</code></strong>: a JSON blob of properties in an environment variable or system property.</li>
+<li><strong>Java system properties</strong> (<code>-Dserver.port=9000</code>).</li>
+<li><strong>OS environment variables</strong> (<code>SERVER_PORT=9000</code>): the standard way to configure containers and Kubernetes pods.</li>
+<li><strong>Config files</strong>, in this order (higher wins):<ol>
+<li>profile-specific file <strong>outside</strong> the JAR (<code>./application-prod.yml</code>, or in <code>./config/</code>)</li>
+<li><code>application.yml</code> / <code>.properties</code> <strong>outside</strong> the JAR</li>
+<li>profile-specific file <strong>inside</strong> the JAR (<code>classpath:application-prod.yml</code>)</li>
+<li><code>application.yml</code> / <code>.properties</code> <strong>inside</strong> the JAR</li>
+</ol>
+</li>
+<li><strong><code>@PropertySource</code></strong> on <code>@Configuration</code> classes (applied late, so it can't configure early things like logging).</li>
+<li><strong>Default properties</strong> (<code>SpringApplication.setDefaultProperties</code>).</li>
+</ol>
+<p>The logic: the closer a setting is to the specific deployment and run, the higher its priority. Values packaged in the JAR are defaults, files next to the JAR override them per server, environment variables override them per container, and command-line arguments override everything for a single run. Note that a file <em>outside</em> the JAR beats even a profile-specific file <em>inside</em> it.</p>
+<p><strong>Relaxed binding</strong> means Boot accepts several spellings of the same property name. <code>SPRING_DATASOURCE_URL</code> maps to <code>spring.datasource.url</code> (environment variables can't contain dots or dashes, so the convention is uppercase with <code>_</code> for <code>.</code>), and <code>my.max-retries</code>, <code>my.maxRetries</code>, <code>my.max_retries</code> and <code>MY_MAXRETRIES</code> all bind to the same property. The canonical form in files is lowercase kebab-case: <code>my.max-retries</code>.</p>
+</details>
+</details>
+<hr />
+<h2 id="card-4-value-or-configurationproperties">Card 4 · @Value or @ConfigurationProperties? ⚙️<a class="headerlink" href="#card-4-value-or-configurationproperties" title="Permanent link">&para;</a></h2>
+<p>You need 6 related settings for a payment gateway: URL, timeout, retries, API key, and two feature flags. A typo in the URL should <strong>stop the app at startup</strong>.</p>
+<p><strong>Predict:</strong> which tool fits better?</p>
+<details class="success">
+<summary>👀 Reveal the answer</summary>
+<p><strong><code>@ConfigurationProperties</code></strong> (with <code>@Validated</code>).</p>
+<p>It binds the whole <code>payment.*</code> group into one typed object (a record works great), converts types like <code>5s</code> → <code>Duration</code>, supports relaxed names (<code>PAYMENT_GATEWAY_URL</code> env var), and validates at startup. <code>@Value</code> is fine for one-off values, but scatters strings across classes and can't validate.</p>
+<blockquote>
+<p>🎤 <strong>Say it:</strong> "@ConfigurationProperties for grouped, typed, validated settings; @Value for a single simple value or SpEL."</p>
+</blockquote>
+<details class="info">
+<summary>📖 Read more: @ConfigurationProperties vs @Value</summary>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nd">@ConfigurationProperties</span><span class="p">(</span><span class="n">prefix</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"payment"</span><span class="p">)</span><span class="w">   </span><span class="c1">// binds payment.gateway-url, payment.timeout, payment.max-retries</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nd">@Validated</span><span class="w">                                     </span><span class="c1">// run Bean Validation at startup: a blank URL stops the app</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kd">public</span><span class="w"> </span><span class="kd">record</span> <span class="nc">PaymentProperties</span><span class="p">(</span><span class="nd">@NotBlank</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">gatewayUrl</span><span class="p">,</span><span class="w"> </span><span class="n">Duration</span><span class="w"> </span><span class="n">timeout</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">maxRetries</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1">// enable with @EnableConfigurationProperties(PaymentProperties.class) or @ConfigurationPropertiesScan</span>
+</code></pre></div>
+<p>Boot binds every property under <code>payment.</code> to the matching component and converts types for you: <code>payment.timeout=5s</code> becomes a <code>Duration</code>, <code>10MB</code> a <code>DataSize</code>, and so on. Then you inject <code>PaymentProperties</code> like any other bean. A record makes the configuration immutable.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>@ConfigurationProperties</code></th>
+<th><code>@Value("${payment.timeout}")</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Grouped, type-safe</td>
+<td><strong>Yes</strong>: one object holds the whole group, with real types and IDE autocompletion (via the configuration processor).</td>
+<td><strong>No</strong>: one string expression per field, scattered across classes. A typo in the key fails at runtime.</td>
+</tr>
+<tr>
+<td>Relaxed binding</td>
+<td><strong>Yes</strong>, fully.</td>
+<td><strong>Limited</strong>: it works with the canonical kebab-case form only.</td>
+</tr>
+<tr>
+<td>Validation</td>
+<td><strong>Yes</strong>, with <code>@Validated</code> plus constraints, checked at startup, so a misconfigured app fails fast.</td>
+<td><strong>No.</strong></td>
+</tr>
+<tr>
+<td>SpEL</td>
+<td>No.</td>
+<td><strong>Yes</strong>: <code>@Value("#{systemProperties['user.region'] ?: 'EU'}")</code> can compute values.</td>
+</tr>
+</tbody>
+</table>
+<p>Prefer <code>@ConfigurationProperties</code> for anything beyond a single, simple value.</p>
+</details>
+</details>
+<hr />
+<h2 id="card-5-the-fake-payment-gateway-in-production">Card 5 · The fake payment gateway in production 💳<a class="headerlink" href="#card-5-the-fake-payment-gateway-in-production" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nd">@Component</span><span class="w"> </span><span class="nd">@Profile</span><span class="p">(</span><span class="s">"!prod"</span><span class="p">)</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kd">class</span> <span class="nc">FakePaymentGateway</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">PaymentGateway</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p><strong>Predict:</strong> when is this bean active? And how do you activate the <code>prod</code> profile in Kubernetes?</p>
+<details class="success">
+<summary>👀 Reveal the answer</summary>
+<p><strong>In every profile except <code>prod</code>.</strong> <code>!</code> means "not". In Kubernetes, set the environment variable <strong><code>SPRING_PROFILES_ACTIVE=prod</code></strong> (or pass <code>--spring.profiles.active=prod</code>). Active profiles also load <code>application-prod.yml</code> on top of <code>application.yml</code>.</p>
+<blockquote>
+<p>🎤 <strong>Say it:</strong> "Profiles switch configuration and beans per environment; activate with SPRING_PROFILES_ACTIVE."</p>
+</blockquote>
+<details class="info">
+<summary>📖 Read more: profiles</summary>
+<p>A <strong>profile</strong> is a named set of configuration and beans that you switch on per environment (<code>dev</code>, <code>test</code>, <code>prod</code>).</p>
+<ul>
+<li><strong>Activate</strong> with <code>spring.profiles.active=prod</code>, as a property, the environment variable <code>SPRING_PROFILES_ACTIVE=prod</code>, or <code>--spring.profiles.active=prod</code> on the command line. Active profiles load the matching <code>application-{profile}.yml</code> on top of the base file, and enable beans annotated with that profile.</li>
+<li><strong><code>@Profile("!prod")</code></strong> on a bean means "every profile <em>except</em> prod", which is useful for things like a fake payment gateway or a data seeder that must never run in production.</li>
+<li><strong>Profile groups</strong>: <code>spring.profiles.group.prod=db,metrics</code> makes activating <code>prod</code> also activate <code>db</code> and <code>metrics</code>, so you can split configuration into reusable pieces.</li>
+</ul>
+</details>
+</details>
+<hr />
+<h2 id="card-6-what-can-the-world-see">Card 6 · What can the world see? 👀<a class="headerlink" href="#card-6-what-can-the-world-see" title="Permanent link">&para;</a></h2>
+<p>You add <code>spring-boot-starter-actuator</code> with no other configuration.</p>
+<p><strong>Predict:</strong> which endpoints can someone reach over HTTP?</p>
+<details class="success">
+<summary>👀 Reveal the answer</summary>
+<p><strong>Only <code>/actuator/health</code>.</strong></p>
+<p>Everything else (<code>env</code>, <code>metrics</code>, <code>heapdump</code>…) must be listed in <code>management.endpoints.web.exposure.include</code>. Never expose <code>env</code> or <code>heapdump</code> publicly: they can leak secrets. A separate management port keeps them off the public ingress.</p>
+<blockquote>
+<p>🎤 <strong>Say it:</strong> "Actuator exposes only health over HTTP by default; expose the rest deliberately, on a separate management port."</p>
+</blockquote>
+<details class="info">
+<summary>📖 Read more: Actuator</summary>
+<p><code>spring-boot-starter-actuator</code> adds operational endpoints under <code>/actuator</code>:</p>
+<ul>
+<li><strong>Production endpoints</strong>: <code>health</code> (is the app and its dependencies OK?), <code>info</code> (build and git info), <code>metrics</code> (JVM, HTTP, pool metrics via Micrometer), <code>env</code> (all properties), <code>loggers</code> (view and change log levels at runtime), <code>threaddump</code>, <code>heapdump</code>, and <code>prometheus</code> (metrics in Prometheus format, when the Micrometer Prometheus registry is on the classpath).</li>
+<li><strong>Only <code>health</code> is exposed over HTTP by default</strong>, because the others reveal internals. Expose more explicitly with <code>management.endpoints.web.exposure.include=health,info,prometheus</code>. <strong>Never expose <code>env</code> or <code>heapdump</code> publicly</strong>: <code>env</code> lists configuration (values are masked by default in Boot 3, but masking is easy to misconfigure), and a heap dump contains everything in memory, including passwords, tokens and customer data.</li>
+<li><strong>Kubernetes probes</strong>: <code>/actuator/health/liveness</code> ("is the process healthy, or should it be restarted?") and <code>/actuator/health/readiness</code> ("can it accept traffic right now?"). Keep external dependencies like the database out of <em>liveness</em>: a database outage would otherwise make Kubernetes restart every pod, which doesn't fix the database.</li>
+<li><strong>Put management on a separate port</strong>: <code>management.server.port=8081</code>, so actuator endpoints can be reachable from inside the cluster (for Prometheus and probes) but not exposed through the public ingress.</li>
+</ul>
+</details>
+</details>
+<hr />
+<h2 id="card-7-the-upgrade-that-broke-every-import">Card 7 · The upgrade that broke every import 📦<a class="headerlink" href="#card-7-the-upgrade-that-broke-every-import" title="Permanent link">&para;</a></h2>
+<p>You upgrade from Spring Boot 2.7 to 3.x. Hundreds of <code>import javax.persistence.Entity;</code> lines no longer compile.</p>
+<p><strong>Predict:</strong> why, and what else does Boot 3 require?</p>
+<details class="success">
+<summary>👀 Reveal the answer</summary>
+<p><strong>Java EE became Jakarta EE</strong>, and the packages were renamed from <code>javax.*</code> to <strong><code>jakarta.*</code></strong> (persistence, servlet, validation). Boot 3 also requires <strong>Java 17+</strong>, and brings <code>ProblemDetail</code> error responses, Micrometer Observation for tracing, and native-image support.</p>
+<blockquote>
+<p>🎤 <strong>Say it:</strong> "Boot 3 means Java 17, jakarta.* packages, Spring Framework 6, ProblemDetail and Micrometer tracing."</p>
+</blockquote>
+<details class="info">
+<summary>📖 Read more: what Boot 3 changed</summary>
+<ul>
+<li><strong>Requires Java 17+</strong> and is built on <strong>Spring Framework 6</strong>.</li>
+<li><strong><code>javax.*</code> → <code>jakarta.*</code> packages</strong>: when Java EE moved to the Eclipse Foundation as Jakarta EE, Oracle kept the <code>javax</code> trademark, so the APIs were renamed. Imports for servlet, persistence (JPA) and validation change from <code>javax.servlet</code>, <code>javax.persistence</code> and <code>javax.validation</code> to <code>jakarta.*</code>. Libraries compiled against <code>javax</code> won't work, which is the biggest effort in a 2.x → 3.x migration.</li>
+<li><strong>Observability via the Micrometer Observation API</strong> and Micrometer Tracing, replacing <strong>Spring Cloud Sleuth</strong>: one instrumentation produces metrics <em>and</em> distributed traces (exported via OpenTelemetry or Brave).</li>
+<li><strong>Built-in support for RFC 9457 Problem Details</strong> (<code>ProblemDetail</code>): a standard JSON error format (<code>type</code>, <code>title</code>, <code>status</code>, <code>detail</code>, <code>instance</code>), enabled with <code>spring.mvc.problemdetails.enabled=true</code>. See <a href="../07-web-testing/">Web &amp; testing</a>.</li>
+<li><strong>AOT processing and GraalVM native images</strong>: Boot can analyse the application at build time and compile it into a native executable that starts in tens of milliseconds with lower memory use, at the cost of longer builds and restrictions on runtime reflection.</li>
+</ul>
+<p>Spring Boot 4 (late 2025) keeps the Java 17 baseline and moves to Spring Framework 7; the concepts on this page carry over unchanged.</p>
+</details>
+</details>
+<hr />
+<h2 id="card-8-deploys-that-drop-requests">Card 8 · Deploys that drop requests 🚧<a class="headerlink" href="#card-8-deploys-that-drop-requests" title="Permanent link">&para;</a></h2>
+<p>During every rolling deploy, a few users get errors for requests that were in progress when the old pod stopped.</p>
+<p><strong>Predict:</strong> which Boot setting helps?</p>
+<details class="success">
+<summary>👀 Reveal the answer</summary>
+<p><strong>Graceful shutdown</strong>: <code>server.shutdown=graceful</code> (default since Boot 3.4) plus <code>spring.lifecycle.timeout-per-shutdown-phase=30s</code>.</p>
+<p>On SIGTERM the server stops accepting new requests but lets in-flight ones finish. Keep the timeout below Kubernetes' <code>terminationGracePeriodSeconds</code> (30 s by default).</p>
+<blockquote>
+<p>🎤 <strong>Say it:</strong> "Graceful shutdown finishes in-flight requests on SIGTERM; tune it under the pod's termination grace period."</p>
+</blockquote>
+<details class="info">
+<summary>📖 Read more: graceful shutdown</summary>
+<p>With graceful shutdown, when the app receives a stop signal (SIGTERM from Kubernetes during a rolling deploy), the web server <strong>stops accepting new requests but lets in-flight requests finish</strong>, waiting up to a timeout before forcing the shutdown. Without it, requests being processed at that instant would be cut off with errors. Configure it with <code>server.shutdown=graceful</code> (the default since Boot 3.4) and <code>spring.lifecycle.timeout-per-shutdown-phase=30s</code>. Keep the timeout below Kubernetes' <code>terminationGracePeriodSeconds</code>, which defaults to 30 seconds, or the pod is killed before the app finishes.</p>
+</details>
+</details>
+<hr />
+<h2 id="score-yourself">🏁 Score yourself<a class="headerlink" href="#score-yourself" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>7–8:</strong> this page is done; move on.</li>
+<li><strong>5–6:</strong> reread only the cards you missed, tomorrow.</li>
+<li><strong>0–4:</strong> redo the page in 2 days. Spaced repetition beats rereading.</li>
+</ul>
+<h2 id="related">Related<a class="headerlink" href="#related" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../01-ioc-di/">IoC &amp; DI</a>: how bean definitions become beans.</li>
+<li><a href="../07-web-testing/">Web &amp; testing</a>: Problem Details errors and test slices.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../01-ioc-di/" class="md-footer__link md-footer__link--prev" aria-label="Previous: IoC, DI &amp; bean lifecycle">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                IoC, DI & bean lifecycle
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../03-proxies-aop/" class="md-footer__link md-footer__link--next" aria-label="Next: Proxies &amp; AOP">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Proxies & AOP
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.indexes", "navigation.top", "navigation.footer", "search.highlight", "content.code.copy", "toc.follow"], "search": "../../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.525ec568.min.js"></script>
+      
+        <script src="../../assets/js/anim-defs.js"></script>
+      
+        <script src="../../assets/js/animations.js"></script>
+      
+        <script src="../../assets/js/experiment.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,1747 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A free interview handbook for Java, the JVM and Spring Boot. Every topic starts with the mental model, shows where people get it wrong, and ends with practice MCQs.">
+      
+      
+      
+      
+        <link rel="prev" href="../01-memory/">
+      
+      
+        <link rel="next" href="../03-performance-troubleshooting/">
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.39">
+    
+    
+      
+        <title>Garbage collection - Java & Spring Boot, Step by Step</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.8c3ca2c6.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/css/experiment.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#garbage-collection-8-puzzles" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Java &amp; Spring Boot, Step by Step" class="md-header__button md-logo" aria-label="Java & Spring Boot, Step by Step" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Java & Spring Boot, Step by Step
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Garbage collection
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/khanhafizurrahman32/java-spring-interview-step-by-step" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    java-spring-interview-step-by-step
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../.." class="md-tabs__link">
+          
+  
+    
+  
+  Home
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../java/01-core-language/" class="md-tabs__link">
+          
+  
+    
+  
+  Java
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../01-memory/" class="md-tabs__link">
+          
+  
+    
+  
+  JVM
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../spring/01-ioc-di/" class="md-tabs__link">
+          
+  
+    
+  
+  Spring
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../practice/mock-test/" class="md-tabs__link">
+          
+  
+    
+  
+  Practice
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../experiment/" class="md-tabs__link">
+        
+  
+    
+  
+  🧪 Experiment
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Java &amp; Spring Boot, Step by Step" class="md-nav__button md-logo" aria-label="Java & Spring Boot, Step by Step" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Java & Spring Boot, Step by Step
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/khanhafizurrahman32/java-spring-interview-step-by-step" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    java-spring-interview-step-by-step
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../.." class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1" id="__nav_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            Home
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../start-here/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Start here
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Java
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            Java
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../java/01-core-language/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Core language traps
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../java/02-collections-internals/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Collections internals
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../java/03-concurrency/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Concurrency
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../java/04-streams/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Streams & functional
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../java/05-modern-java/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Modern Java (8 to 21+)
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    JVM
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            JVM
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-memory/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Memory & class loading
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    Garbage collection
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    Garbage collection
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#card-1-the-couple-nobody-visits" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 1 · The couple nobody visits 💑
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-2-life-of-an-object" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 2 · Life of an object 🐣
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-3-which-collector" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 3 · Which collector? 🧹
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-4-the-giant-array" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 4 · The giant array 🐘
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-5-the-weakest-link" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 5 · The weakest link 🔗
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-6-the-tiny-default-heap" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 6 · The tiny default heap 🤏
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-7-just-call-systemgc" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 7 · Just call System.gc() 🙏
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-8-the-flags-youll-be-asked-about" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 8 · The flags you'll be asked about 🚩
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#score-yourself" class="md-nav__link">
+    <span class="md-ellipsis">
+      🏁 Score yourself
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#related" class="md-nav__link">
+    <span class="md-ellipsis">
+      Related
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-performance-troubleshooting/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    JIT, tools & troubleshooting
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Spring
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            Spring
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spring/01-ioc-di/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    IoC, DI & bean lifecycle
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spring/02-boot-internals/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Spring Boot internals
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spring/03-proxies-aop/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Proxies & AOP
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spring/04-transactions/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Transactions
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spring/05-jpa-pitfalls/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    JPA & Hibernate pitfalls
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spring/06-security/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Spring Security
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spring/07-web-testing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Web, validation & testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Practice
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            Practice
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/mock-test/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Mixed mock test (40 MCQs)
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/cheat-sheet/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    One-page cheat sheet
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../experiment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    🧪 Experiment
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#card-1-the-couple-nobody-visits" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 1 · The couple nobody visits 💑
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-2-life-of-an-object" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 2 · Life of an object 🐣
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-3-which-collector" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 3 · Which collector? 🧹
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-4-the-giant-array" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 4 · The giant array 🐘
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-5-the-weakest-link" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 5 · The weakest link 🔗
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-6-the-tiny-default-heap" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 6 · The tiny default heap 🤏
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-7-just-call-systemgc" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 7 · Just call System.gc() 🙏
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#card-8-the-flags-youll-be-asked-about" class="md-nav__link">
+    <span class="md-ellipsis">
+      Card 8 · The flags you'll be asked about 🚩
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#score-yourself" class="md-nav__link">
+    <span class="md-ellipsis">
+      🏁 Score yourself
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#related" class="md-nav__link">
+    <span class="md-ellipsis">
+      Related
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="garbage-collection-8-puzzles">Garbage collection: 8 puzzles<a class="headerlink" href="#garbage-collection-8-puzzles" title="Permanent link">&para;</a></h1>
+<div class="ab-page" data-topic="gc" data-kind="cards"></div>
+
+<div class="admonition tip">
+<p class="admonition-title">How to use this page</p>
+<p>Each card takes about <strong>2 minutes</strong>. Read the puzzle, <strong>commit to an answer out loud</strong>, then click <strong>Reveal the answer</strong>. Open <strong>Read more</strong> only if you want the full story. In format <strong>C</strong>, one card also has a step-through animation: use <strong>Next</strong> and <strong>Back</strong> at your own pace.</p>
+</div>
+<hr />
+<h2 id="card-1-the-couple-nobody-visits">Card 1 · The couple nobody visits 💑<a class="headerlink" href="#card-1-the-couple-nobody-visits" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kd">class</span> <span class="nc">Node</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Node</span><span class="w"> </span><span class="n">other</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">Node</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Node</span><span class="p">(),</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Node</span><span class="p">();</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">a</span><span class="p">.</span><span class="na">other</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="p">;</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="na">other</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">;</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+</code></pre></div>
+<p><strong>Predict:</strong> <code>a</code> and <code>b</code> still point at each other. Can the GC collect them?</p>
+<details class="success">
+<summary>👀 Reveal the answer</summary>
+<p><strong>Yes.</strong></p>
+<p><strong>Why:</strong> Java's GC doesn't count references. It starts from <strong>GC roots</strong> (local variables of running threads, static fields, active threads) and marks everything reachable. Nothing reachable points to the two nodes anymore, so both are garbage, cycle or not. Reference counting (used by CPython and <code>shared_ptr</code>) would leak them.</p>
+<blockquote>
+<p>🎤 <strong>Say it:</strong> "The GC collects whatever is unreachable from GC roots, so cycles are no problem."</p>
+</blockquote>
+<details class="info">
+<summary>📖 Read more: reachability and GC roots</summary>
+<p>The GC never asks "is this object still needed?" (it can't know that). It asks "can the program still <em>reach</em> this object by following references from somewhere it is definitely using?" Those starting points are the <strong>GC roots</strong>:</p>
+<ul>
+<li><strong>Local variables and parameters</strong> in the frames of every live thread's stack (the code currently running can use them).</li>
+<li><strong>Static fields</strong> of loaded classes (any code can read them at any time).</li>
+<li><strong>Active threads</strong> themselves, and objects used as locks by <code>synchronized</code> blocks currently running.</li>
+<li><strong>JNI references</strong> held by native code.</li>
+</ul>
+<p>Everything reachable from a root by following references is <em>live</em>: in the diagram, <code>Order</code>, <code>Cache</code> and <code>User</code> (reachable two ways). <code>D</code> and <code>E</code> reference each other but <strong>nothing reachable points to them</strong>, so no code can ever use them again, and both are garbage.</p>
+<p>This is why Java does not need reference counting. A reference-counting system (as in CPython or C++'s <code>shared_ptr</code>) frees an object when its count drops to zero, but <code>D</code> and <code>E</code> each have a count of 1 from the other, so they would leak forever. Tracing from roots handles cycles naturally.</p>
+</details>
+</details>
+<hr />
+<h2 id="card-2-life-of-an-object">Card 2 · Life of an object 🐣<a class="headerlink" href="#card-2-life-of-an-object" title="Permanent link">&para;</a></h2>
+<p>A request creates 10,000 temporary objects. A cache creates 1 object that lives for days.</p>
+<p><strong>Predict:</strong> where is each born, and where does the cache object end up?</p>
+<div class="anim" data-anim="generations"></div>
+
+<details class="success">
+<summary>👀 Reveal the answer</summary>
+<p><strong>All of them are born in Eden.</strong> The 10,000 temporaries die young and are freed in the next cheap <strong>minor GC</strong>. The cache object survives, gets copied between the <strong>survivor</strong> spaces with its age increasing, and after enough survivals (at most 15) is <strong>promoted</strong> to the <strong>old generation</strong>.</p>
+<p><strong>Why split it up?</strong> Most objects die young, so collecting the young generation often is cheap: its cost depends on the few <strong>survivors</strong>, not on all the garbage.</p>
+<blockquote>
+<p>🎤 <strong>Say it:</strong> "Generational GC: allocate in Eden, copy survivors, promote long-lived objects to old gen, because most objects die young."</p>
+</blockquote>
+<details class="info">
+<summary>📖 Read more: generational collection</summary>
+<p>The design rests on the <strong>weak generational hypothesis</strong>: most objects die very soon after they are created (a request's DTOs, temporary strings, iterators), and the few that survive a while tend to live a long time (caches, connection pools, Spring beans). So the GC focuses its effort where the garbage is.</p>
+<ul>
+<li><strong>Minor (young) GC</strong>: collects <strong>Eden</strong> and the in-use <strong>survivor</strong> space. It finds the live objects (usually only a small percentage) and <strong>copies</strong> them into the other, empty survivor space, incrementing each object's <em>age</em>; then the whole of Eden and the old survivor space are simply declared empty. The cost is proportional to the number of <strong>live</strong> objects, not to the size of Eden, so it is fast precisely because most objects are already dead. Objects whose age reaches the <strong>tenuring threshold</strong> (at most 15, because the age is stored in 4 bits of the object header) are <strong>promoted</strong> to the old generation. Very large objects may be allocated directly in the old generation, to avoid copying them repeatedly.</li>
+<li><strong>Major/old GC</strong>: collects the old generation. It is slower, because old regions are full of live objects that must all be traced. A <strong>Full GC</strong> collects the <strong>whole heap</strong> (and usually unloads unused classes from Metaspace too), typically single-pass and stop-the-world, and can take seconds on large heaps. These are the pauses you want to avoid. A Full GC in a G1 log usually means the collector fell behind (it ran out of space before its concurrent work finished).</li>
+<li><strong>The basic algorithms</strong>, which collectors combine:<ul>
+<li><strong>Mark</strong>: trace from the GC roots and flag every reachable object as live.</li>
+<li><strong>Sweep</strong>: walk the heap and add the unmarked (dead) objects' memory to a free list. Fast, but leaves free memory scattered in small gaps (<strong>fragmentation</strong>), so a large allocation might fail even though plenty of total memory is free.</li>
+<li><strong>Compact</strong>: slide live objects together so that free memory becomes one contiguous block. It cures fragmentation, but every reference to a moved object must be updated.</li>
+<li><strong>Copy</strong>: move live objects into a separate empty area, which compacts as a side effect. Fast when few objects survive, but needs spare space to copy into (that is why there are two survivor spaces).</li>
+</ul>
+</li>
+<li><strong>Stop-the-world (STW) pauses</strong> halt all application threads so the GC can work on a heap that isn't changing under it. Pause length is what users feel as latency spikes. Modern collectors do most of the expensive marking (and ZGC/Shenandoah even the compaction) <strong>concurrently</strong>, while the application keeps running, leaving only very short STW phases. The price is extra CPU and some overhead on the application's own reads and writes (<em>barriers</em>) to keep track of changes made during the concurrent phase.</li>
+</ul>
+</details>
+</details>
+<hr />
+<h2 id="card-3-which-collector">Card 3 · Which collector? 🧹<a class="headerlink" href="#card-3-which-collector" title="Permanent link">&para;</a></h2>
+<p>Match each workload to a collector: <strong>G1</strong>, <strong>ZGC</strong>, <strong>Parallel</strong>.</p>
+<ol>
+<li>A nightly batch job; only total runtime matters.</li>
+<li>A trading API on a 64 GB heap that needs sub-millisecond pauses.</li>
+<li>A typical REST service.</li>
+</ol>
+<p><strong>Predict:</strong> match them.</p>
+<details class="success">
+<summary>👀 Reveal the answer</summary>
+<p><strong>1 → Parallel</strong> (max throughput, pauses don't matter), <strong>2 → ZGC</strong> (concurrent compaction, ~1 ms pauses regardless of heap size), <strong>3 → G1</strong> (the default since Java 9, balancing throughput and pause time).</p>
+<p>CMS was removed in Java 14, so it's never the answer.</p>
+<blockquote>
+<p>🎤 <strong>Say it:</strong> "G1 is the balanced default, ZGC for very low latency on big heaps, Parallel for batch throughput."</p>
+</blockquote>
+<details class="info">
+<summary>📖 Read more: every collector compared</summary>
+<table>
+<thead>
+<tr>
+<th>Collector</th>
+<th>Flag</th>
+<th>Goal</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Serial</td>
+<td><code>-XX:+UseSerialGC</code></td>
+<td>Small footprint</td>
+<td>One GC thread, everything stop-the-world. Lowest memory and CPU overhead, fine for small heaps. The JVM picks it <strong>automatically on small machines and containers</strong> (see below).</td>
+</tr>
+<tr>
+<td>Parallel</td>
+<td><code>-XX:+UseParallelGC</code></td>
+<td><strong>Throughput</strong></td>
+<td>Like Serial but with many GC threads, still fully stop-the-world. It maximises the share of time spent running your code, at the cost of longer individual pauses. It was the <strong>default in Java 8</strong>. Good for batch jobs and data processing, where nobody waits on a single request.</td>
+</tr>
+<tr>
+<td><strong>G1</strong> ("Garbage First")</td>
+<td><code>-XX:+UseG1GC</code></td>
+<td>Balanced</td>
+<td><strong>Default since Java 9.</strong> Splits the heap into regions, marks concurrently, and tries to keep each pause under a target set with <code>-XX:MaxGCPauseMillis</code> (<strong>default 200 ms</strong>) by choosing how much to collect per pause.</td>
+</tr>
+<tr>
+<td><strong>ZGC</strong></td>
+<td><code>-XX:+UseZGC</code></td>
+<td><strong>Very low latency</strong></td>
+<td>Does marking <em>and</em> compaction concurrently, so pauses are typically <strong>under a millisecond</strong> and don't grow with heap size (it scales to terabyte heaps). Costs more CPU and memory. Generational mode was added in 21 (<code>-XX:+ZGenerational</code>), became the default mode in 23, and the old non-generational mode was removed in 24.</td>
+</tr>
+<tr>
+<td>Shenandoah</td>
+<td><code>-XX:+UseShenandoahGC</code></td>
+<td>Low latency</td>
+<td>Also concurrent compaction, with goals similar to ZGC; developed by Red Hat and included in many OpenJDK builds (not in Oracle's JDK).</td>
+</tr>
+<tr>
+<td>CMS (Concurrent Mark Sweep)</td>
+<td>(removed)</td>
+<td>Low latency</td>
+<td>The original concurrent collector. It did not compact, so fragmentation eventually forced long Full GCs. <strong>Deprecated in 9, removed in 14.</strong></td>
+</tr>
+<tr>
+<td>Epsilon</td>
+<td><code>-XX:+UseEpsilonGC</code></td>
+<td>None</td>
+<td>Allocates memory but <strong>never collects</strong>; the JVM exits with OOM when the heap is full. Useful for performance testing (to measure an application without GC noise) and very short-lived jobs.</td>
+</tr>
+</tbody>
+</table>
+</details>
+</details>
+<hr />
+<h2 id="card-4-the-giant-array">Card 4 · The giant array 🐘<a class="headerlink" href="#card-4-the-giant-array" title="Permanent link">&para;</a></h2>
+<p>G1 runs with 4 MB regions. Your code allocates a 3 MB <code>byte[]</code> on every request.</p>
+<p><strong>Predict:</strong> is this a normal allocation in Eden?</p>
+<details class="success">
+<summary>👀 Reveal the answer</summary>
+<p><strong>No. It's a humongous object.</strong></p>
+<p>In G1, any object of at least <strong>half a region</strong> (here ≥ 2 MB) is <em>humongous</em>: it skips Eden and gets one or more <strong>contiguous</strong> regions of its own. That's expensive, it wastes the leftover space, and it can force Full GCs when contiguous space runs out. Raise <code>-XX:G1HeapRegionSize</code> or avoid huge allocations.</p>
+<blockquote>
+<p>🎤 <strong>Say it:</strong> "In G1, objects of half a region or more are humongous and allocated in dedicated contiguous regions."</p>
+</blockquote>
+<details class="info">
+<summary>📖 Read more: how G1 works</summary>
+<ul>
+<li><strong>Regions.</strong> Instead of a few large, fixed generations, G1 divides the heap into many equal-sized <strong>regions</strong> (1 to 32 MB, chosen from the heap size, aiming for about 2048 regions). At any moment each region plays one role: <strong>Eden</strong>, <strong>Survivor</strong>, <strong>Old</strong> or <strong>Humongous</strong>. The generations still exist logically, but as <em>sets of regions</em>, so G1 can resize them freely.</li>
+<li><strong>Humongous objects</strong> are objects of at least <strong>half a region</strong> (e.g. ≥ 2 MB with 4 MB regions). They are allocated directly into one or more <strong>contiguous</strong> regions of their own. That is expensive: it needs contiguous free regions (fragmentation can force a Full GC), and the leftover space in their last region is wasted. Large arrays and big byte buffers are the usual cause. If GC logs show many humongous allocations, raise the region size (<code>-XX:G1HeapRegionSize</code>) or avoid allocating such large objects.</li>
+<li><strong>"Garbage First".</strong> G1 periodically runs a <strong>concurrent marking</strong> cycle (mostly while the application runs) to measure how much live data each old region still has. Then, during subsequent pauses, it runs <strong>mixed collections</strong>: all young regions <em>plus</em> the old regions with the most garbage, the ones that give the most free space per millisecond of copying. Collecting the emptiest regions first is what gives the collector its name.</li>
+<li><strong>You set a pause <em>goal</em>, not a guarantee.</strong> G1 uses statistics from previous pauses to decide how many regions it can collect within <code>MaxGCPauseMillis</code>. If the allocation rate is too high or live data too large, it will miss the target, and in the worst case it falls back to a Full GC. Setting the goal very low makes G1 collect less per pause, which means more frequent pauses and lower throughput.</li>
+</ul>
+</details>
+</details>
+<hr />
+<h2 id="card-5-the-weakest-link">Card 5 · The weakest link 🔗<a class="headerlink" href="#card-5-the-weakest-link" title="Permanent link">&para;</a></h2>
+<p><strong>Predict:</strong> for each reference type, when is it cleared?</p>
+<ol>
+<li><code>SoftReference</code></li>
+<li><code>WeakReference</code></li>
+<li><code>PhantomReference</code></li>
+</ol>
+<details class="success">
+<summary>👀 Reveal the answer</summary>
+<ol>
+<li><strong>Soft:</strong> only when memory runs short (and always before an OOM).</li>
+<li><strong>Weak:</strong> at the <strong>next GC</strong>, once nothing strong references the object. That's what powers <code>WeakHashMap</code>.</li>
+<li><strong>Phantom:</strong> enqueued after the object is gone; <code>get()</code> always returns <code>null</code>. It's used for cleanup, as in <code>Cleaner</code>.</li>
+</ol>
+<blockquote>
+<p>🎤 <strong>Say it:</strong> "Soft clears under memory pressure, weak at the next GC, phantom is for post-mortem cleanup."</p>
+</blockquote>
+<details class="info">
+<summary>📖 Read more: reference types</summary>
+<p>Normally any reference keeps its target alive. <code>java.lang.ref</code> provides weaker references that let the GC reclaim the target under certain conditions:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Cleared when</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Strong</td>
+<td>Never, while the object is reachable through it.</td>
+<td>All normal references (<code>User u = ...</code>).</td>
+</tr>
+<tr>
+<td><code>SoftReference</code></td>
+<td>Only when memory runs short. The JVM guarantees all softly reachable objects are cleared <strong>before</strong> it throws <code>OutOfMemoryError</code>, and otherwise keeps recently used ones.</td>
+<td>Memory-sensitive caches, in theory. In practice a real cache library with size limits (Caffeine) is more predictable, because soft references give you no control over <em>what</em> gets evicted or <em>when</em>, and can cause GC thrashing.</td>
+</tr>
+<tr>
+<td><code>WeakReference</code></td>
+<td>At the <strong>next GC</strong> after the object becomes reachable only through weak references, regardless of free memory.</td>
+<td><code>WeakHashMap</code> keys (an entry disappears once nobody else holds its key), canonicalising maps, and metadata attached to objects you don't own, without keeping them alive.</td>
+</tr>
+<tr>
+<td><code>PhantomReference</code></td>
+<td>Enqueued after the object has become unreachable (and any finalization has run). Its <code>get()</code> <strong>always returns <code>null</code></strong>, so you can never resurrect the object.</td>
+<td>Post-mortem cleanup: being notified that an object is gone in order to free an associated native resource. <code>java.lang.ref.Cleaner</code> is the friendly API built on it, and the replacement for <code>finalize()</code>.</td>
+</tr>
+</tbody>
+</table>
+</details>
+</details>
+<hr />
+<h2 id="card-6-the-tiny-default-heap">Card 6 · The tiny default heap 🤏<a class="headerlink" href="#card-6-the-tiny-default-heap" title="Permanent link">&para;</a></h2>
+<p>A Spring Boot app runs in a container with a <strong>2 GB</strong> memory limit and no heap flags.</p>
+<p><strong>Predict:</strong> what's the default maximum heap?</p>
+<details class="success">
+<summary>👀 Reveal the answer</summary>
+<p><strong>About 512 MB.</strong></p>
+<p><strong>Why:</strong> the JVM is container-aware and sees the 2 GB limit, but the default <code>MaxRAMPercentage</code> is <strong>25%</strong>. Most of the container's memory goes unused. Set <code>-XX:MaxRAMPercentage=70</code> to <code>75</code>. Also, with fewer than 2 CPUs or under ~1.8 GB, the JVM silently picks the single-threaded <strong>Serial</strong> GC.</p>
+<blockquote>
+<p>🎤 <strong>Say it:</strong> "In containers the default heap is 25% of the limit; set MaxRAMPercentage, and check which GC you actually got."</p>
+</blockquote>
+<details class="info">
+<summary>📖 Read more: containers and default sizing</summary>
+<ul>
+<li><strong>The JVM is container-aware</strong> (Java 10+, backported to 8u191). It reads the <strong>cgroup</strong> CPU and memory limits that Docker or Kubernetes set, instead of seeing the whole host machine. Before this, a JVM in a 1 GB container on a 64 GB host would size its heap for 64 GB and promptly get OOM-killed.</li>
+<li><strong>The default max heap is 25 % of available memory</strong> (<code>-XX:MaxRAMPercentage=25</code>). In a 1 GB container you get only about <strong>256 MB</strong> of heap unless you change it, which leaves most of the container's memory unused. (For very small memory sizes a different default, <code>MinRAMPercentage</code>, of 50 % applies.) For a container that runs only one JVM, a common setting is <strong><code>-XX:MaxRAMPercentage=70</code> to <code>75</code></strong>, leaving the rest for Metaspace, thread stacks and other native memory (see <a href="../01-memory/">Memory</a>).</li>
+<li><strong>With fewer than 2 CPUs or under about 1792 MB of memory, the JVM picks Serial GC.</strong> The JVM only treats a machine as a <em>server-class machine</em> (and picks G1) if it has at least 2 processors and about 1.8 GB of memory. Many Kubernetes pods are given 1 CPU or 1 GB, so they silently run the single-threaded Serial collector. Check with <code>java -Xlog:gc -version</code> or <code>-XX:+PrintCommandLineFlags</code>, and set the collector explicitly if needed.</li>
+</ul>
+</details>
+</details>
+<hr />
+<h2 id="card-7-just-call-systemgc">Card 7 · Just call System.gc() 🙏<a class="headerlink" href="#card-7-just-call-systemgc" title="Permanent link">&para;</a></h2>
+<p>A teammate adds <code>System.gc()</code> after every large report "to free memory".</p>
+<p><strong>Predict:</strong> good idea?</p>
+<details class="success">
+<summary>👀 Reveal the answer</summary>
+<p><strong>No.</strong></p>
+<p><code>System.gc()</code> is only a <strong>hint</strong>. When honoured it usually triggers a <strong>Full GC</strong>, the longest stop-the-world pause there is, and it can be ignored entirely with <code>-XX:+DisableExplicitGC</code>. The GC already knows when to collect. The real fix is allocating less.</p>
+<blockquote>
+<p>🎤 <strong>Say it:</strong> "System.gc is a hint that usually causes a Full GC; tune allocation and the collector instead."</p>
+</blockquote>
+<details class="info">
+<summary>📖 Read more: how to actually tune GC</summary>
+<ol>
+<li><strong>Define the goal</strong>: p99 latency (how slow the slowest 1 % of requests are), throughput (work done per second or total batch time), or memory footprint. They trade off against each other, so you can't optimise all three at once.</li>
+<li><strong>Turn on GC logs and measure</strong> under realistic load. Tools such as GCeasy or GCViewer visualise GC logs; Java Flight Recorder (JFR) also shows allocation hot spots. Look at pause times, GC frequency, allocation rate and how full the old generation stays after collections.</li>
+<li><strong>Fix allocation first.</strong> The cheapest garbage is garbage you never create: excessive temporary objects in hot loops, boxing (<code>List&lt;Integer&gt;</code> instead of <code>int[]</code>), huge collections, string concatenation in loops, unbounded caches. Halving the allocation rate roughly halves GC work, no matter which collector you use.</li>
+<li><strong>Only then change the collector or sizes, one knob at a time</strong>, and re-measure after each change, otherwise you can't tell which change helped.</li>
+</ol>
+<p><strong><code>System.gc()</code> is only a hint.</strong> The JVM may run a <strong>Full GC</strong> (a long stop-the-world pause, exactly what you are trying to avoid), or ignore it entirely when started with <code>-XX:+DisableExplicitGC</code>. Libraries sometimes call it (old RMI versions did periodically), which is a common source of mysterious Full GCs in logs.</p>
+</details>
+</details>
+<hr />
+<h2 id="card-8-the-flags-youll-be-asked-about">Card 8 · The flags you'll be asked about 🚩<a class="headerlink" href="#card-8-the-flags-youll-be-asked-about" title="Permanent link">&para;</a></h2>
+<p><strong>Predict:</strong> what does each flag do?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>-Xms2g -Xmx2g
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>-XX:MaxGCPauseMillis=100
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>-XX:+HeapDumpOnOutOfMemoryError
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>-XX:+ExitOnOutOfMemoryError
+</code></pre></div>
+<details class="success">
+<summary>👀 Reveal the answer</summary>
+<ul>
+<li><strong><code>-Xms2g -Xmx2g</code>:</strong> initial = maximum heap, so no resize pauses.</li>
+<li><strong><code>MaxGCPauseMillis=100</code>:</strong> G1's pause <strong>goal</strong> (default 200 ms), not a guarantee.</li>
+<li><strong><code>HeapDumpOnOutOfMemoryError</code>:</strong> writes a heap dump at the moment of OOM, for later analysis.</li>
+<li><strong><code>ExitOnOutOfMemoryError</code>:</strong> exits on OOM so Kubernetes restarts a clean pod instead of keeping a half-broken one.</li>
+</ul>
+<blockquote>
+<p>🎤 <strong>Say it:</strong> "In production I set the heap explicitly, enable heap dumps on OOM, GC logging, and exit on OOM so the orchestrator restarts the pod."</p>
+</blockquote>
+<details class="info">
+<summary>📖 Read more: useful flags</summary>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>-Xms2g -Xmx2g                         # initial = maximum heap: no pauses to grow/shrink the heap on servers
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>-XX:+UseG1GC -XX:MaxGCPauseMillis=100 # choose G1 explicitly and aim for 100 ms pauses (a goal, not a guarantee)
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>-XX:MaxRAMPercentage=75               # in containers, size the heap as a % of the memory limit instead of a fixed -Xmx
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>-XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/dumps   # write a heap dump at the moment of OOM, for later analysis
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>-Xlog:gc*:file=gc.log:time,uptime     # unified GC logging (Java 9+): every GC event, with wall-clock time and JVM uptime
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>-XX:+ExitOnOutOfMemoryError           # exit on the first OOM so the orchestrator restarts a pod that is now in an unknown state
+</code></pre></div>
+<p>The last flag matters because after an <code>OutOfMemoryError</code>, threads may have died halfway through their work and the application can be half-broken while still answering health checks. Exiting lets Kubernetes replace it with a clean instance.</p>
+</details>
+</details>
+<hr />
+<h2 id="score-yourself">🏁 Score yourself<a class="headerlink" href="#score-yourself" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>7–8:</strong> this page is done; move on.</li>
+<li><strong>5–6:</strong> reread only the cards you missed, tomorrow.</li>
+<li><strong>0–4:</strong> redo the page in 2 days. Spaced repetition beats rereading.</li>
+</ul>
+<h2 id="related">Related<a class="headerlink" href="#related" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../01-memory/">JVM memory</a>: heap layout, Metaspace and the OutOfMemoryError variants.</li>
+<li><a href="../03-performance-troubleshooting/">JIT &amp; troubleshooting</a>: reading GC logs, heap dumps and JFR.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../01-memory/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Memory &amp; class loading">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Memory & class loading
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../03-performance-troubleshooting/" class="md-footer__link md-footer__link--next" aria-label="Next: JIT, tools &amp; troubleshooting">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                JIT, tools & troubleshooting
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.indexes", "navigation.top", "navigation.footer", "search.highlight", "content.code.copy", "toc.follow"], "search": "../../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.525ec568.min.js"></script>
+      
+        <script src="../../assets/js/anim-defs.js"></script>
+      
+        <script src="../../assets/js/animations.js"></script>
+      
+        <script src="../../assets/js/experiment.js"></script>
+      
+    
+  </body>
+</html>
