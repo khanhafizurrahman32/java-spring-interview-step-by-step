@@ -2,494 +2,226 @@
 
 <div class="ab-page" data-topic="core" data-kind="long"></div>
 
-> **TL;DR** Java passes **everything by value**; for objects, the value copied is the *reference*. `==` asks "same object?", `equals` asks "same meaning?". Override `equals` and you **must** override `hashCode`, because hash collections pick a bucket with `hashCode` before they ever call `equals`. Most "what does this print?" MCQs come from the traps on this page: the Integer cache, the string pool, floating-point money, overflow, `finally`, overloading and generics.
+> **TL;DR** Java passes **everything by value**; for objects, the value that gets copied is the *reference* (think "the address of the object"), not the object itself. `==` asks "are these the same object in memory?", while `equals` asks "do these two objects mean the same thing?". If you override `equals` you **must** also override `hashCode`, because hash-based collections use `hashCode` to decide where to look before they ever call `equals`. Most "what does this print?" MCQs are built from about ten traps on this page.
 
-## The vanishing key
+## Mental model: references are values
 
-Your teammate writes a class for map keys:
-
-```java
-class Key {
-    String id;
-    Key(String id) { this.id = id; }
-    @Override public boolean equals(Object o) {
-        return o instanceof Key k && k.id.equals(id);
-    }
-}
-
-Map<Key, String> m = new HashMap<>();
-m.put(new Key("A"), "found");
-System.out.println(m.get(new Key("A")));
+```mermaid
+flowchart LR
+    subgraph Stack["Stack (method frame)"]
+        a["a → ref#1"]
+        b["b → ref#1 (copy of a's value)"]
+    end
+    subgraph Heap
+        o1["ref#1: Person{name='Ana'}"]
+        o2["ref#2: Person{name='Bo'}"]
+    end
+    a --> o1
+    b --> o1
 ```
 
-**Result: `null`.** No error, no warning.
+A variable of an object type does not hold the object. It holds a **reference**: a small value that tells the JVM where the object lives on the heap. In the diagram, `a` and `b` are two separate variables on the stack, but both contain the same reference (`ref#1`), so both point at the same `Person`.
 
-**Why:** a HashMap finds keys in two steps:
+When you pass `a` to a method, Java copies that reference value into the method's parameter. That gives two consequences you must keep apart:
 
-1. `hashCode()` picks a **drawer** (bucket).
-2. `equals()` checks the few items in that drawer.
+- **Mutating through the copy is visible to the caller.** The copy points to the same object, so `p.name = "Zed"` changes the one shared object.
+- **Reassigning the copy is invisible to the caller.** `p = new Person("Q")` only changes what the method's local parameter points to. The caller's variable still holds the old reference.
 
-`hashCode` wasn't overridden, so each `Key` gets a random identity-based hash. The second `Key("A")` opens a *different drawer*, and `equals` never even runs.
+```java
+static void rename(Person p) { p.name = "Zed"; }      // caller sees "Zed": same object was modified
+static void replace(Person p) { p = new Person("Q"); } // caller sees no change: only the local copy was redirected
+```
 
-**Follow-up:** so must *different* objects have *different* hash codes? **No.** `"Aa".hashCode()` and `"BB".hashCode()` are both `2112`. That has to happen: an `int` has only ~4.3 billion values, but there are infinitely many possible strings. When two keys share a drawer, `equals` tells them apart. A collision costs a bit of speed, never correctness.
+If Java were truly pass-by-reference (like C++ `Person&`), `replace` would change the caller's variable too. It does not, which is the proof that Java is pass-by-value.
 
-> 🎤 **Say it:** "Equal objects must have equal hash codes, or lookups go to the wrong bucket. The reverse can't be required because there are more possible objects than int values; collisions are resolved by `equals`."
+## Deep dive
 
-### In depth: the full equals/hashCode contract
+### `equals` and `hashCode` contract
 
-**The two rules, and where they come from.** Both follow from the two-step lookup:
+**Why both methods exist.** `HashMap`, `HashSet`, `ConcurrentHashMap` and friends find an entry in two steps:
 
-- **Equal ⇒ same hash.** If two equal objects had different hash codes, the lookup would go to a different bucket from the one where the entry was stored, so `get` returns `null` and a `HashSet` happily stores "duplicates" (`new HashSet<>(List.of(new Key("A"), new Key("A"))).size()` is `2`).
-- **Same hash ⇏ equal.** This is the *pigeonhole principle*: more items than boxes means some box holds two items. Even a class with two `long` fields has 2¹²⁸ possible states, squeezed into 2³² hash values. So a rule demanding unique hash codes would be impossible to satisfy.
+1. Call `key.hashCode()` and use it to pick a **bucket** (a slot in an internal array). This is fast: one arithmetic step instead of comparing against every entry.
+2. Inside that bucket, walk the few entries there and call `equals` on each to find the exact match.
 
-**Collisions only hurt speed.** If many keys share one bucket, lookups slow down because more `equals` calls are needed. Java 8+ turns a crowded bucket into a red-black tree, so the worst case is `O(log n)` instead of `O(n)` (see [Collections internals](02-collections-internals.md)). That's why a *good* `hashCode` spreads values out, but a *correct* one only has to obey rule 1. Even `return 42;` is legal, just slow.
+So `hashCode` is a quick "which drawer should I look in?" and `equals` is the careful "is this really the item?". The rules below follow directly from that two-step lookup.
 
-**`equals` must behave like real equality.** The Javadoc requires five properties:
+**Rule 1: If `a.equals(b)` is `true`, then `a.hashCode() == b.hashCode()` must be `true`.**
+If two equal objects had different hash codes, step 1 would send the lookup to a *different drawer* from the one where the entry was stored. Step 2 would never even see the stored entry, so `map.get(equalKey)` returns `null` even though an equal key is in the map.
+
+**Rule 2 (the reverse): equal hash codes do *not* have to mean equal objects.** Two different objects are allowed to share a hash code. This is called a **collision**, and it is legal for three reasons:
+
+- **It is mathematically unavoidable.** `hashCode()` returns an `int`, which has only about 4.3 billion possible values (2³²). The number of possible distinct objects is far larger: there are infinitely many possible `String`s, and even a class with two `long` fields has 2¹²⁸ possible states. By the *pigeonhole principle* (more items than boxes means some box holds two items), many different objects must share a hash code. A rule demanding "different objects ⇒ different hash codes" would be impossible to satisfy.
+- **Collisions are already handled by step 2.** When two unequal keys land in the same bucket, the map simply stores both there and uses `equals` to tell them apart. A collision costs a little speed (one extra `equals` call), never correctness.
+- **Real examples exist in the JDK.** `"Aa".hashCode()` and `"BB".hashCode()` are both `2112`, yet `"Aa".equals("BB")` is `false`. Both strings can sit in the same `HashSet` without any problem.
+
+The only thing collisions hurt is performance: if *many* keys share a hash code, one bucket gets crowded and lookups slow down (Java 8+ turns a crowded bucket into a red-black tree so the worst case is `O(log n)` instead of `O(n)`; see [Collections internals](02-collections-internals.md)). That is why a *good* `hashCode` spreads values out, but a *correct* one only has to obey Rule 1. Even `return 42;` is a legal (terribly slow) `hashCode`.
+
+**Rule 3: `equals` must behave like real equality.** The Javadoc lists five properties:
 
 | Property | Meaning | What breaks if you violate it |
 |---|---|---|
-| Reflexive | `x.equals(x)` is `true` | A set can fail to find an object you just added. |
-| Symmetric | `x.equals(y)` ⇔ `y.equals(x)` | Results depend on which side calls `equals`. Typical cause: a subclass that adds a field and compares it only one way. |
-| Transitive | `x.equals(y)` and `y.equals(z)` ⇒ `x.equals(z)` | Sorting and deduplication give order-dependent results. |
-| Consistent | Same answer on repeated calls while nothing changes | Lookups succeed sometimes and fail other times. |
-| Non-null | `x.equals(null)` is `false`, never throws | Comparing against a possibly-null value crashes. |
+| Reflexive | `x.equals(x)` is `true` | A set could fail to find an object you just added. |
+| Symmetric | `x.equals(y)` ⇔ `y.equals(x)` | `list.contains(x)` and `list.contains(y)` disagree depending on which side calls `equals`. Typical cause: a subclass that adds a field and compares it only one way. |
+| Transitive | `x.equals(y)` and `y.equals(z)` ⇒ `x.equals(z)` | Sorting/deduplication gives order-dependent results. |
+| Consistent | Repeated calls give the same answer while the objects are unchanged | Lookups succeed sometimes and fail other times. |
+| Non-null | `x.equals(null)` is `false` (never throws) | Code that compares against a possibly-null value crashes with `NullPointerException`. |
 
-**The code you should be able to write:**
+**What "silently misbehave" looks like.** If you override `equals` but forget `hashCode`, each object keeps the default identity-based hash code from `Object`, so two "equal" objects almost always get different hash codes:
 
 ```java
-public final class Point {                          // final: no subclass can break symmetry
-    private final int x, y;                          // immutable: safe as a map key
-    public Point(int x, int y) { this.x = x; this.y = y; }
-
-    @Override public boolean equals(Object o) {
-        if (this == o) return true;                  // same object is always equal
-        if (!(o instanceof Point p)) return false;   // also handles null
-        return x == p.x && y == p.y;
-    }
-    @Override public int hashCode() { return Objects.hash(x, y); } // SAME fields as equals
+class Key { String id; Key(String id) { this.id = id; }
+    @Override public boolean equals(Object o) { return o instanceof Key k && k.id.equals(id); }
+    // hashCode NOT overridden
 }
+Map<Key, String> m = new HashMap<>();
+m.put(new Key("A"), "found");
+m.get(new Key("A"));   // null — the second Key hashes to a different bucket
+new HashSet<>(List.of(new Key("A"), new Key("A"))).size(); // 2 — duplicates not detected
 ```
 
-The discipline: **`hashCode` may only use fields that `equals` also uses.** Using fewer just causes more collisions; using a field `equals` ignores can give two equal objects different hash codes.
+No exception is thrown; you just get wrong answers, which is why this bug is so dangerous.
 
-**The easy way:** a `record` generates `equals` and `hashCode` from all its components, so the contract holds automatically: `record Money(String currency, long minorUnits) {}`.
-
-## The key that moved
+**Mutable keys are dangerous.** A `HashMap` computes the key's hash once, at `put` time, and files the entry in that bucket. If you later change a field that `hashCode` uses, the object's hash changes, but the map does not move the entry. Now `get(key)` computes the *new* hash, looks in the *new* bucket, and finds nothing. The entry is "stranded": it still exists (it shows up when you iterate), but you cannot look it up or remove it by key. The fix is to use immutable keys (`String`, `Integer`, records with immutable fields) or never mutate a key while it is in a map or set.
 
 ```java
-Set<List<String>> seen = new HashSet<>();
-List<String> key = new ArrayList<>(List.of("a"));
-seen.add(key);
-key.add("b");
-System.out.println(seen.contains(key));
-System.out.println(seen.size());
+record Money(String currency, long minorUnits) {}  // records generate equals/hashCode from all components, so the contract is kept for you
 ```
 
-**Result: `false`, then `1`.**
+A record's generated `equals` compares every component, and its generated `hashCode` is computed from the same components, so Rules 1–3 hold automatically. Records are also shallowly immutable, which avoids the mutable-key problem as long as the components themselves are immutable.
 
-**Why:** the set filed `key` in a drawer based on its hash **at insertion time**. Changing the list changed its hash, so `contains` now looks in a different drawer. The element is still in the set (size 1), but it can't be found or removed. It's stranded.
+### Strings
 
-> 🎤 **Say it:** "Map and set keys must be immutable, or at least never changed while they're in the collection."
-
-### In depth: why the map can't fix itself
-
-A `HashMap` (and the `HashSet` built on it) computes the key's hash **once**, at `put`/`add` time, and stores the entry in that bucket. It has no way of knowing that you later changed the object, so it never moves the entry.
-
-After the change, every lookup computes the **new** hash and looks in the **new** bucket, where the entry isn't. The entry still exists: it shows up when you iterate over the set, and it still counts towards `size()`. But `contains`, `get` and `remove` by key all fail. In long-running services this becomes a slow memory leak, because stranded entries can never be removed.
-
-**How to avoid it:**
-
-- Use immutable keys: `String`, `Integer`, `UUID`, records with immutable components, `List.copyOf(...)`.
-- If an object must be mutable, don't put it in a hash-based collection, or make sure the fields used by `hashCode` never change.
-- The same trap appears with JPA entities whose `hashCode` uses a database-generated id, which changes from `null` to a number on save (see [JPA pitfalls](../spring/05-jpa-pitfalls.md)).
-
-## 127 vs 128
+- **The string pool.** Every string *literal* in your code (`"hi"`) is stored once in a JVM-wide table called the **string pool**, and every occurrence of the same literal refers to that one object. This saves memory because programs repeat the same literals constantly. Since Java 7 the pool lives on the normal heap (before that it was in PermGen, a fixed-size area that could run out), so pooled strings can be garbage-collected like anything else.
+- **`new String("hi")` always creates a new object**, even though the literal `"hi"` inside it is pooled. You end up with two objects: the pooled literal and a fresh copy. That is why `"hi" == new String("hi")` is `false`. **`intern()`** looks the string up in the pool and returns the pooled instance (adding it first if absent), so `s.intern() == "hi"` is `true` whenever `s.equals("hi")`.
+- **Constant folding.** If every part of a `+` expression is a *compile-time constant* (a literal, or a `final` variable initialized with a literal), the compiler joins them itself and puts the result in the pool. So `"a" + "b"` becomes the literal `"ab"` in the `.class` file, and `"a" + "b" == "ab"` is `true`. If any part is a normal variable, its value is only known at runtime, so the concatenation runs at runtime and produces a **new, unpooled** object, making `==` `false`.
+- **Strings are immutable**: no method changes a `String` in place; methods like `toUpperCase()` return a new one. Benefits: a string can be shared between threads with no locking because nobody can change it; it is safe as a `HashMap` key because its hash can never change (the mutable-key problem above cannot happen); and `String` caches its hash code in a field after the first call, so repeated `hashCode()` calls are free.
+- **Building strings in a loop.** Because strings are immutable, `s += x` inside a loop creates a new string (and copies all previous characters) on every iteration, which is `O(n²)` work overall. `StringBuilder` keeps one growable buffer and appends into it, which is `O(n)`. `StringBuffer` does the same but every method is `synchronized`; that locking is wasted cost in the usual case where only one thread builds the string, so it survives only in legacy code.
 
 ```java
-Integer a = 127, b = 127;
-Integer c = 128, d = 128;
-System.out.println(a == b);
-System.out.println(c == d);
+String s1 = "hi";                       // pooled literal
+String s2 = new String("hi");           // new heap object with the same characters
+System.out.println(s1 == s2);          // false: two different objects
+System.out.println(s1 == s2.intern()); // true: intern() returns the pooled "hi", which is s1
+final String x = "a";                   // final + literal initializer = compile-time constant
+System.out.println(x + "b" == "ab");   // true: compiler folds x + "b" into the pooled literal "ab"
+String y = "a";                         // not final, so not a compile-time constant
+System.out.println(y + "b" == "ab");   // false: concatenated at runtime into a new object
 ```
 
-**Result: `true`, then `false`.**
+Rule of thumb: **always compare strings with `equals`**. `==` on strings is only ever asked in interviews to test whether you know the pool exists.
 
-**Why:** `Integer a = 127` secretly calls `Integer.valueOf(127)`, which returns a **shared cached object** for -128 to 127. 128 is outside the cache, so you get two separate objects. `==` on objects asks "same object?", not "same number?".
+### Wrapper caching and autoboxing
 
-> 🎤 **Say it:** "Never compare wrappers with `==`. Use `equals`, because the Integer cache makes `==` work by accident only for small numbers."
+- **Autoboxing** is the compiler silently converting a primitive into its wrapper object: `Integer a = 127;` compiles to `Integer a = Integer.valueOf(127);`. `Integer.valueOf` keeps a pre-built array of `Integer` objects for **-128 to 127** (small numbers are used constantly, so sharing them saves allocations) and returns the cached object for those values. Outside that range it creates a new object every time. So `Integer a = 127, b = 127; a == b` is `true` (both are the same cached object) but with `128` it is `false` (two separate objects). `==` on wrappers compares *identity*, never the number. Use `equals`, or unbox to `int` first. (The upper bound can be raised with `-XX:AutoBoxCacheMax`, which is another reason never to rely on it.)
+- **Other wrappers:** `Boolean` (both values, `TRUE` and `FALSE`), `Byte` (all 256 values), `Character` (0–127), `Short` and `Long` (-128 to 127) also cache. `Float` and `Double` do not cache, because there is no small, commonly-used set of floating-point values worth sharing.
+- **Unboxing `null` throws `NullPointerException`.** Unboxing is the reverse conversion: `int n = map.get("missing");` compiles to `int n = map.get("missing").intValue();`. When the key is missing, `get` returns `null`, and calling `.intValue()` on `null` throws. The crash appears on a line with no visible method call, which is why it confuses people. Use `getOrDefault("missing", 0)` or keep the value as `Integer` and null-check it.
 
-### In depth: autoboxing and every wrapper cache
+### Numbers
 
-**Autoboxing** is the compiler silently converting a primitive into its wrapper object. `Integer a = 127;` compiles to `Integer a = Integer.valueOf(127);`. Small numbers are used constantly, so `valueOf` keeps a pre-built array of `Integer` objects for -128..127 and hands out the same objects every time, which saves allocations.
+- **`0.1 + 0.2 == 0.3` is `false`.** `double` stores numbers in binary, and most decimal fractions (like 0.1) have no exact binary representation, just as 1/3 has no exact decimal one. Each value is rounded slightly, the rounding errors add up, and the sum comes out as `0.30000000000000004`. For money you need exact decimal arithmetic, so use `BigDecimal`. Build it from a **String**: `new BigDecimal("0.1")` is exactly 0.1. `new BigDecimal(0.1)` takes the already-rounded `double` and faithfully preserves its error, giving `0.1000000000000000055511151231257827...`. (`BigDecimal.valueOf(0.1)` is also fine; it goes through `Double.toString`, which yields `"0.1"`.)
+- **`BigDecimal.equals` compares scale.** A `BigDecimal` is an unscaled integer plus a *scale* (number of digits after the point): `2.0` is `20` with scale 1, `2.00` is `200` with scale 2. `equals` treats them as different because they carry different precision information. `compareTo` compares only the numeric value, so `a.compareTo(b) == 0` is the correct "same amount?" test. This also means a `HashSet<BigDecimal>` can contain both `2.0` and `2.00`, while a `TreeSet` (which uses `compareTo`) keeps only one.
+- **Integer overflow wraps silently.** `int` is 32-bit two's complement, so `Integer.MAX_VALUE + 1` becomes `Integer.MIN_VALUE` with no error. `Math.abs(Integer.MIN_VALUE)` is still negative because +2,147,483,648 does not fit in an `int` (the max is 2,147,483,647), so it wraps back to itself. When overflow must be an error (money, counters, array sizes), use `Math.addExact`, `multiplyExact`, `toIntExact`, which throw `ArithmeticException` instead of wrapping.
+- **Integer division truncates toward zero** (it drops the fractional part, it does not round down): `-7 / 2` is `-3.5` truncated to `-3`, not `-4`. The remainder takes the sign of the left operand so that `(a / b) * b + (a % b) == a` always holds: `-3 * 2 + (-1) == -7`, hence `-7 % 2 == -1`. This is why `n % 2 == 1` is a broken odd-number test for negative numbers; use `n % 2 != 0`. If you need floor behaviour use `Math.floorDiv` / `Math.floorMod`.
 
-Other wrappers with caches:
+### Overloading vs overriding
 
-| Wrapper | Cached values |
-|---|---|
-| `Boolean` | both (`TRUE`, `FALSE`) |
-| `Byte` | all 256 values |
-| `Character` | 0–127 |
-| `Short`, `Integer`, `Long` | -128 to 127 |
-| `Float`, `Double` | none: there's no small, commonly used set of floating-point values worth sharing |
+- **Overloading** means several methods with the same name but different parameter lists in the same class. The compiler picks one **at compile time**, using the *declared* (static) types of the arguments. **Overriding** means a subclass replaces an inherited instance method with the same signature. The JVM picks the implementation **at runtime** from the actual object's class (*dynamic dispatch*). So `Object o = "hi"; print(o);` calls `print(Object)` even if `print(String)` exists, because the compiler only sees `Object`.
+- **Static methods are hidden, not overridden.** Static methods belong to the class, not to an object, so there is no object to dispatch on. If `Child` declares a static method with the same signature as `Parent`, `Parent p = new Child(); p.staticMethod()` calls `Parent`'s version, because the compiler decides from the declared type `Parent`. (`@Override` on a static method is a compile error, which is a quick way to prove it.)
+- **Fields are never polymorphic.** Only instance methods use dynamic dispatch. If both parent and child declare a field `name`, `parentRef.name` reads the parent's field because field access is also resolved from the declared type. This is called *field hiding* and is a reason to keep fields private and expose them through methods.
+- **`null` as an argument.** `null` fits any reference type, so several overloads may apply. The compiler picks the **most specific** one: a method whose parameter type is a subtype of the others' (`String` is a subtype of `Object`, so `m(String)` beats `m(Object)`). If two candidates are unrelated (`String` and `Integer`, neither a subtype of the other), there is no single most specific method, and the call is a **compile error** ("reference to m is ambiguous"). You fix it with a cast: `m((String) null)`.
 
-The `Integer` upper bound can even be raised with `-XX:AutoBoxCacheMax`, which is one more reason never to rely on `==`: the same code can behave differently on another JVM configuration.
+### Generics
 
-**Correct comparisons:** `a.equals(b)`, `Objects.equals(a, b)` (null-safe), or unbox first: `a.intValue() == b.intValue()`. Note that comparing a wrapper with a primitive (`a == 128` where `a` is `Integer`) unboxes `a` and compares numbers, so that one works, and it throws NPE if `a` is `null` (see Card 4).
-
-## The crash on a line with no method call
+- **Type erasure.** Generic type arguments exist only for the compiler. After checking types, the compiler *erases* them: `List<String>` and `List<Integer>` both become plain `List` in the bytecode, with casts inserted where you read elements. Java did this so code compiled before generics (Java 5) could keep working with new generic libraries. Consequences, each because the runtime does not know `T`:
+    - You **cannot overload** `f(List<String>)` and `f(List<Integer>)`: after erasure both are `f(List)`, a duplicate signature.
+    - You **cannot write `new T()`**: the runtime does not know which class to instantiate. Pass a `Supplier<T>` or `Class<T>` instead.
+    - You **cannot use `instanceof List<String>`**: at runtime the object is just a `List`, so the check could not be performed. (`instanceof List<?>` is allowed.)
+- **Generics are invariant: `List<String>` is not a `List<Object>`.** If it were, you could do `List<Object> objs = strings; objs.add(42);` and a number would sneak into a list of strings. Forbidding the assignment at compile time prevents that. **Arrays are covariant** (`String[]` *is* an `Object[]`), an older design choice, so Java must check every array store at runtime instead: `Object[] arr = new String[1]; arr[0] = 1;` compiles but throws `ArrayStoreException`, because the array remembers at runtime that it is really a `String[]`.
+- **PECS: Producer Extends, Consumer Super.** Wildcards let one method accept a family of generic types:
+    - `List<? extends Number>` means "a list of *some* subtype of `Number`" (could be `List<Integer>`, could be `List<Double>`). **Reading** is safe: whatever comes out is at least a `Number`. **Adding** is unsafe: the compiler cannot know whether the real list holds `Integer`s or `Double`s, so it rejects every `add` except `add(null)`. The list *produces* values for you.
+    - `List<? super Integer>` means "a list of `Integer` or some supertype" (`List<Integer>`, `List<Number>`, `List<Object>`). **Adding an `Integer`** is safe, because every one of those lists can hold an `Integer`. **Reading** gives you only `Object`, since you do not know which supertype it is. The list *consumes* values you give it.
 
 ```java
-Map<String, Integer> stock = new HashMap<>();
-int n = stock.get("apples");
-```
-
-**Result: No value: it throws `NullPointerException`.**
-
-**Why:** the compiler rewrote the line as `stock.get("apples").intValue()`. The key is missing, so `get` returns `null`, and `null.intValue()` crashes. That method call is invisible in your code, which is why this bug confuses people.
-
-**Fix:** `stock.getOrDefault("apples", 0)`.
-
-### In depth: where hidden unboxing hides
-
-**Unboxing** is the reverse of autoboxing: whenever a wrapper is used where a primitive is needed, the compiler inserts `.intValue()`, `.longValue()`, `.booleanValue()` and so on. Each insertion is a place where a `null` wrapper explodes. Common spots:
-
-- Assigning to a primitive: `int n = map.get(k);`
-- Arithmetic: `total += map.get(k);`
-- Conditions: `if (user.isActive())` where `isActive()` returns `Boolean`, not `boolean`.
-- Method parameters: passing an `Integer` field to a method that takes `int`.
-- Ternaries that mix types: `Integer x = flag ? map.get(k) : 0;` unboxes `map.get(k)` because the other branch is a primitive, so it can throw even though you assign to an `Integer`.
-
-Since Java 14, the **helpful NPE message** names the culprit, e.g. `Cannot invoke "java.lang.Integer.intValue()" because the return value of "java.util.Map.get(Object)" is null`, which is your hint that unboxing was involved.
-
-**Prevention:** use `getOrDefault`, keep the value as `Integer` and check for `null`, or use `Optional`. In entities and DTOs, prefer primitives (`int`, `boolean`) for fields that can never be missing.
-
-## Four strings walk into a bar
-
-```java
-String s1 = "hi";
-String s2 = new String("hi");
-final String x = "a";
-String y = "a";
-
-System.out.println(s1 == s2);           // ?
-System.out.println(s1 == s2.intern());  // ?
-System.out.println(x + "b" == "ab");    // ?
-System.out.println(y + "b" == "ab");    // ?
-```
-
-**Result: `false`, `true`, `true`, `false`.**
-
-**Why:**
-
-- Literals like `"hi"` live once in the **string pool**, and `new String` always makes a fresh copy → different objects.
-- `intern()` returns the pooled one → the same object as `s1`.
-- `x` is `final` with a literal value, so it's a **compile-time constant**. The *compiler* glues `x + "b"` into the pooled literal `"ab"`.
-- `y` isn't final, so the gluing happens at runtime and produces a new object.
-
-> 🎤 **Say it:** "Always compare strings with `equals`. `==` only tells you whether two references happen to point at the same pooled object."
-
-### In depth: the string pool and why strings are immutable
-
-**The string pool.** Every string *literal* in your code is stored once in a JVM-wide table, and every occurrence of the same literal points at that one object. Programs repeat literals constantly, so this saves a lot of memory. Since Java 7 the pool lives on the normal heap (before that it was in PermGen, a small fixed-size area that could run out), so unused pooled strings are garbage-collected.
-
-**`new String("hi")` creates two objects:** the pooled literal `"hi"` (if not already there) and a fresh heap copy. There's almost never a reason to write it.
-
-**Constant folding.** If every part of a `+` expression is a compile-time constant (a literal, or a `final` variable initialized with a literal), the compiler does the concatenation itself and writes the result into the `.class` file as a literal. If any part is a normal variable, its value is only known at runtime, so the concatenation runs then and creates a new, unpooled object.
-
-**Why strings are immutable** (a favourite interview question):
-
-- **Security:** a validated file path or class name can't be changed between the check and the use.
-- **Thread safety:** an object that never changes can be shared between threads without locks.
-- **Hashing:** a string's hash can never change, so it's a safe map key (no Card 2 problem), and `String` caches its hash after the first call.
-- **The pool itself:** many variables can share one pooled object only because none of them can change it under the others.
-
-**Building strings in a loop:** because strings are immutable, `s += x` creates a new string and copies all previous characters on every iteration, which is `O(n²)`. `StringBuilder` appends into one growable buffer, which is `O(n)`. `StringBuffer` does the same but synchronizes every call, wasted cost when only one thread builds the string, so it survives only in legacy code.
-
-## The bank error
-
-```java
-System.out.println(0.1 + 0.2 == 0.3);
-System.out.println(new BigDecimal("2.0").equals(new BigDecimal("2.00")));
-```
-
-**Result: `false`, `false`.** Both are surprises.
-
-**Why:**
-
-- `double` is binary, and 0.1 can't be stored exactly (just as 1/3 can't be written exactly in decimal). The sum is `0.30000000000000004`.
-- `BigDecimal.equals` compares the value **and the number of decimal places** (scale): `2.0` has 1, `2.00` has 2. Use `compareTo(...) == 0` to compare amounts.
-
-**Bonus trap:** `new BigDecimal(0.1)` gives `0.1000000000000000055511…`, because it copies the already-broken double. Always build money from a **String**.
-
-### In depth: doing money right
-
-**Why binary can't hold 0.1.** A `double` stores a number as a sum of powers of two (½, ¼, ⅛, …). 0.1 would need an infinite series of them, so it's rounded to the nearest representable value. Each rounding error is tiny, but they add up, which is why `0.1 + 0.2` lands slightly above `0.3`. Never use `float`/`double` for money; use `BigDecimal`, or store amounts as whole minor units (`long` cents).
-
-**Three ways to create a `BigDecimal`:**
-
-| Code | Result |
-|---|---|
-| `new BigDecimal("0.1")` | exactly 0.1 ✅ |
-| `BigDecimal.valueOf(0.1)` | exactly 0.1 ✅ (goes through `Double.toString`, which yields `"0.1"`) |
-| `new BigDecimal(0.1)` | `0.1000000000000000055511151231257827…` ❌ |
-
-**Scale.** A `BigDecimal` is an unscaled integer plus a scale: `2.0` is `20` with scale 1, `2.00` is `200` with scale 2. `equals` treats them as different because they carry different precision. `compareTo` compares only the numeric value. A consequence that shows up in MCQs: a `HashSet<BigDecimal>` (uses `equals`) can hold both `2.0` and `2.00`, while a `TreeSet` (uses `compareTo`) keeps only one.
-
-**Practical rule:** normalise the scale when you create amounts (`amount.setScale(2, RoundingMode.HALF_EVEN)`), and you can then use `equals` safely, for example as map keys.
-
-## Math that lies
-
-```java
-System.out.println(Integer.MAX_VALUE + 1);
-System.out.println(Math.abs(Integer.MIN_VALUE));
-System.out.println(-7 / 2);
-System.out.println(-7 % 2);
-```
-
-**Result: `-2147483648`, `-2147483648`, `-3`, `-1`.**
-
-**Why:**
-
-- `int` overflow **wraps around silently**, like a car odometer.
-- +2,147,483,648 doesn't fit in an `int`, so `abs` wraps back to the same negative number.
-- Integer division **cuts off toward zero** (-3.5 → -3); it doesn't round down.
-- The remainder keeps the sign of the left side. So `n % 2 == 1` is a **broken** odd-number check for negative numbers; use `n % 2 != 0`.
-
-**Fix for overflow:** `Math.addExact(a, b)` throws instead of wrapping.
-
-### In depth: two's complement and safe arithmetic
-
-**Why it wraps.** `int` is 32-bit *two's complement*: the range is -2,147,483,648 to +2,147,483,647. There's one more negative number than positive, which is why `Math.abs(Integer.MIN_VALUE)` has no positive result to return. Adding 1 to the maximum flips the top (sign) bit, landing on the minimum. The JVM does no overflow check, for speed.
-
-**Where it bites in real code:** counters and IDs that grow forever, `a * b` when computing sizes or money in cents, `(low + high) / 2` in binary search (overflows for large indexes; use `low + (high - low) / 2` or `(low + high) >>> 1`), and converting a `long` to `int` with a cast, which silently keeps only the low 32 bits.
-
-**Safe alternatives:** `Math.addExact`, `subtractExact`, `multiplyExact`, `incrementExact` and `toIntExact` all throw `ArithmeticException` on overflow. Use `long` or `BigInteger` when values can genuinely get large.
-
-**Division and remainder.** Java guarantees `(a / b) * b + (a % b) == a`. Since `-7 / 2` is `-3`, the remainder must be `-7 - (-3 × 2) = -1`. If you need mathematical "floor" behaviour (e.g. for wrapping an index around a circular buffer), use `Math.floorDiv(-7, 2)` = `-4` and `Math.floorMod(-7, 2)` = `1`.
-
-## The method that couldn't replace you
-
-```java
-static void rename(Person p)  { p.name = "Zed"; }
-static void replace(Person p) { p = new Person("Q"); }
-
-Person ana = new Person("Ana");
-rename(ana);   System.out.println(ana.name);  // ?
-replace(ana);  System.out.println(ana.name);  // ?
-```
-
-**Result: `Zed`, then `Zed`.**
-
-**Why:** Java copies the *reference* (think: a note with the object's address) into `p`.
-
-- `rename` follows the address and edits the real object → you see the change.
-- `replace` just writes a new address on **its own copy of the note**. Your `ana` note is untouched.
-
-> 🎤 **Say it:** "Java is always pass-by-value. For objects, the value copied is the reference, so you can mutate the object but not reassign the caller's variable."
-
-### In depth: stack, heap and the proof
-
-```text
-  STACK (method frames)              HEAP
-┌────────────────────────┐
-│ main:    ana ──────────┼──┐
-└────────────────────────┘  │     ┌──────────────────────┐
-┌────────────────────────┐  ├────►│ Person{name="Zed"}   │
-│ rename:  p  (a copy) ──┼──┘     └──────────────────────┘
-└────────────────────────┘
-```
-
-A variable of an object type doesn't hold the object; it holds a **reference**, a small value telling the JVM where the object lives on the heap. Calling a method copies that value into the parameter, so `ana` and `p` are two separate variables holding the same address.
-
-**The proof that it isn't pass-by-reference:** in a true pass-by-reference language (C++ with `Person&`, C# with `ref`), `replace` would make the caller's variable point at the new `Person("Q")`. In Java it never does, for any type.
-
-**Practical consequences:**
-
-- A method can't "return" a new object through a parameter. Return it instead.
-- Passing a mutable object (a `List`, an entity) lets the method change it behind your back. That's why immutable types and defensive copies (`List.copyOf`) matter.
-- Primitives behave the same way: the method gets a copy of the number, so changing it never affects the caller.
-
-## The finally that ate the answer
-
-```java
-static int f() {
-    try { return 1; }
-    finally { return 2; }
-}
-
-static int g() {
-    int x = 1;
-    try { return x; }
-    finally { x = 5; }
-}
-```
-
-**Result: `2` and `1`.**
-
-**Why:**
-
-- In `f`, the value of `return 1` is saved, then `finally` runs, and its own `return 2` **replaces** it. If `try` had thrown an exception, a `return` in `finally` would silently **swallow** it too. Never return from `finally`.
-- In `g`, the value `1` was already saved when `return x` ran. Changing the variable afterwards doesn't touch the saved copy.
-
-**When does `finally` *not* run?** Only if the JVM itself stops: `System.exit()`, a killed process, or a crash.
-
-### In depth: what really happens on the way out
-
-**The order of events** for `return expr;` inside `try`:
-
-1. Evaluate `expr` and store the result in a hidden slot.
-2. Run the `finally` block.
-3. Return the value in the hidden slot, unless `finally` itself returned or threw, in which case that wins.
-
-That's why `g()` returns `1`: the slot already holds `1` before `x = 5` runs. But if the saved value is a **reference** to a mutable object, and `finally` mutates that object (e.g. `list.add("x")`), the caller *does* see the change, because the slot and the variable point at the same object.
-
-**Why `return` in `finally` is dangerous:** if the `try` threw an exception, the JVM was about to propagate it. A `return` in `finally` discards the exception, so the caller sees a normal result and never learns something failed. Throwing from `finally` has the same effect: the new exception replaces the original. Most linters flag both.
-
-**`finally` runs on** normal completion, `return`, `break`, `continue` and exceptions. **It does not run** when the JVM stops: `System.exit()`, `Runtime.halt()`, `kill -9`, power loss, a fatal JVM crash. If data must survive those, write it to durable storage; don't rely on `finally`.
-
-**Checked vs unchecked exceptions, in one paragraph:** checked exceptions (`IOException`, `SQLException`) must be caught or declared, because they're expected failures a caller can recover from. Unchecked ones (`RuntimeException` and subclasses, plus `Error`) don't, because they usually mean bugs or JVM trouble. Spring rolls back transactions only on unchecked exceptions by default (see [Transactions](../spring/04-transactions.md)). And `catch` blocks are checked top to bottom, so catching `Exception` before `IOException` is a compile error: the second block could never run.
-
-## Who gets the null?
-
-```java
-void m(Object o) { System.out.println("Object"); }
-void m(String s) { System.out.println("String"); }
-
-m(null);
-```
-
-**Result: `String`.**
-
-**Why:** `null` fits both, so the compiler picks the **most specific**: `String` is a kind of `Object`. If the overloads were `m(String)` and `m(Integer)`, neither is more specific, so the call is a **compile error** (ambiguous).
-
-**Sibling trap:** static methods aren't overridden but *hidden*. With `Parent p = new Child(); p.staticMethod()`, **Parent's** version runs, because the compiler decides from the declared type.
-
-### In depth: compile-time vs runtime choice
-
-**Overloading** = same name, different parameter lists, usually in the same class. The **compiler** picks one, using the **declared** types of the arguments. So `Object o = "hi"; m(o);` calls `m(Object)`, even though the object really is a `String`: the compiler only sees `Object`.
-
-**Overriding** = a subclass replaces an inherited instance method with the same signature. The **JVM** picks the implementation **at runtime**, from the actual object's class (*dynamic dispatch*). So `Animal a = new Dog(); a.speak();` runs `Dog.speak()`.
-
-**Static methods are hidden.** They belong to the class, not an object, so there's no object to dispatch on: the declared type decides. Putting `@Override` on a static method is a compile error, which is a quick way to prove it.
-
-**Fields are never polymorphic.** If parent and child both declare a field `name`, `parentRef.name` reads the parent's field, because field access is also resolved from the declared type. One more reason to keep fields `private` and expose them through methods.
-
-**Fixing an ambiguous call:** cast the argument to pick an overload, `m((String) null)`.
-
-**A real-world cousin of this trap:** `List<Integer>.remove(1)` removes the element at **index 1**, not the value 1. The `int` argument matches `remove(int index)` exactly, without boxing, so the compiler prefers it over `remove(Object)`. Write `list.remove(Integer.valueOf(1))` to remove the value.
-
-## The overloads that can't exist
-
-```java
-void process(List<String> xs) {}
-void process(List<Integer> xs) {}
-```
-
-**Result: No:** "Both methods have the same erasure."
-
-**Why:** generic types exist only for the compiler. After checking, it **erases** them, so both methods become `process(List)` in the bytecode, a duplicate. For the same reason `new T()` and `instanceof List<String>` are impossible: at runtime nobody knows what `T` was.
-
-**Quick-fire:** which list can you **add** an `Integer` to: `List<? extends Number>` or `List<? super Integer>`?
-→ **`? super Integer`**. Remember **PECS**: *Producer Extends* (you read from it), *Consumer Super* (you write into it).
-
-### In depth: erasure, invariance and PECS
-
-**Why erasure exists.** Generics arrived in Java 5. Erasing them meant code compiled before generics kept working with the new generic libraries, with no change to the JVM. The compiler checks types, then removes them and inserts casts where you read elements.
-
-**What you can't do because the runtime doesn't know `T`:**
-
-- Overload on type arguments (this card).
-- `new T()`: pass a `Supplier<T>` or `Class<T>` instead.
-- `instanceof List<String>`: only `instanceof List<?>` is allowed.
-- `new T[10]`: generic arrays can't be created directly.
-
-**Generics are invariant: `List<String>` is not a `List<Object>`.** If it were, you could write `List<Object> objs = strings; objs.add(42);` and a number would sneak into a list of strings. The compiler forbids the assignment.
-
-**Arrays are covariant**, an older design choice: `String[]` *is* an `Object[]`. So Java checks every array store at runtime instead. `Object[] arr = new String[1]; arr[0] = 1;` compiles but throws `ArrayStoreException`.
-
-**PECS in detail:**
-
-- `List<? extends Number>` = "a list of *some* subtype of `Number`" (maybe `List<Integer>`, maybe `List<Double>`). **Reading** is safe (you always get a `Number`). **Adding** is rejected (except `null`), because the compiler can't know which type the real list holds.
-- `List<? super Integer>` = "a list of `Integer` or a supertype" (`List<Integer>`, `List<Number>`, `List<Object>`). **Adding an `Integer`** is safe, since all of them can hold one. **Reading** gives only `Object`.
-
-```java
-static double sum(List<? extends Number> xs) {   // producer: we only read
+static double sum(List<? extends Number> xs) {   // accepts List<Integer>, List<Double>, ...; we only read
     return xs.stream().mapToDouble(Number::doubleValue).sum();
 }
-static void fill(List<? super Integer> out) {     // consumer: we only write
+static void fill(List<? super Integer> out) {     // accepts List<Integer>, List<Number>, List<Object>; we only write
     out.add(42);
 }
 ```
 
-The JDK's textbook example: `Collections.copy(List<? super T> dest, List<? extends T> src)`.
+`Collections.copy(List<? super T> dest, List<? extends T> src)` in the JDK is the textbook example: it reads from `src` (producer) and writes to `dest` (consumer).
 
-## Two exceptions, one winner
+### Exceptions
 
-A try-with-resources body throws `IOException("body")`, and then `close()` throws `IOException("close")`.
-
-**Result: `"body"`.** `"close"` is attached to it as a **suppressed** exception (`e.getSuppressed()`).
-
-**Why:** the body's exception is the real problem; the close failure is a side effect. Nothing is lost. (The old manual `try/finally { close(); }` got this backwards and hid the real error.) Resources also close in **reverse** order, because later ones depend on earlier ones.
-
-### In depth: how try-with-resources works
-
-Any object implementing `AutoCloseable` declared in `try (...)` is closed automatically when the block ends, normally or by exception:
+- **Checked vs unchecked.** *Checked* exceptions are subclasses of `Exception` that are not subclasses of `RuntimeException` (for example `IOException`, `SQLException`). The compiler forces you to either catch them or declare them with `throws`, because they represent failures a caller can reasonably expect and recover from (a file is missing, the network dropped). *Unchecked* exceptions are `RuntimeException` and its subclasses (`NullPointerException`, `IllegalArgumentException`) plus `Error` (`OutOfMemoryError`). The compiler does not force handling: runtime exceptions usually signal programming bugs, and errors signal JVM problems you normally cannot fix in code. Spring, by default, rolls a transaction back only for unchecked exceptions, which is why this distinction matters in practice (see [Transactions](../spring/04-transactions.md)).
+- **`finally` runs even after `return`.** When the `try` block executes `return x`, the JVM evaluates `x`, stores the result, runs `finally`, and only then returns the stored result. A `return` inside `finally` replaces that stored result, so it **overrides** the try's return value. Worse, if the `try` threw an exception, a `return` in `finally` discards the exception entirely: the caller sees a normal return and never learns something failed. That is why you should never return (or throw) from `finally`.
+- **When `finally` does not run.** `finally` is implemented by the JVM executing the block on the way out of `try`. If the JVM itself stops (`System.exit()`, `Runtime.halt()`, `kill -9`, power loss, a fatal JVM crash), there is no "way out" left to run it. Code that must survive such events (for example committing data) needs durable storage, not `finally`.
+- **try-with-resources.** Any object implementing `AutoCloseable` declared in `try (...)` is closed automatically when the block ends, whether normally or by exception. Resources are closed in **reverse** declaration order, because later resources often depend on earlier ones (a `PreparedStatement` was created from a `Connection`, so the statement must be closed before the connection). If both the body and `close()` throw, the **body's** exception is the one thrown, because it describes the real failure; the `close()` exception is attached to it as a **suppressed** exception, retrievable via `getSuppressed()`, so no information is lost. (The old manual `try/finally { close(); }` pattern did the opposite: an exception from `close()` replaced the original.)
+- **Catch order.** `catch` clauses are checked top to bottom, and the first match wins. If you catch `Exception` before `IOException`, the `IOException` clause could never run, so the compiler reports it as an error ("exception has already been caught"). Put the most specific types first.
 
 ```java
-try (Connection c = ds.getConnection();
-     PreparedStatement ps = c.prepareStatement(sql)) {   // ps depends on c
-    ...
-}   // closes ps first, then c
+static int f() {
+    try { return 1; }       // 1 is computed and saved as the pending return value
+    finally { return 2; }   // replaces the pending value: f() returns 2 (and would swallow any exception)
+}
 ```
 
-**Reverse order** matters because later resources are often built from earlier ones: closing the connection first would leave the statement pointing at a dead connection.
+### Keywords people mix up
 
-**Suppressed exceptions.** If the body throws and then `close()` throws too, Java keeps the body's exception as the main one and calls `addSuppressed` with the `close()` exception, so logs show both. If only `close()` throws, that exception propagates normally.
-
-**Why the old pattern was broken:**
-
-```java
-InputStream in = open();
-try { read(in); }            // throws "body"
-finally { in.close(); }      // throws "close", which REPLACES "body"
-```
-
-The caller saw only the less useful `close` error. try-with-resources was added in Java 7 largely to fix this.
-
-## The final list that changed
-
-```java
-final List<String> names = new ArrayList<>();
-names.add("Ana");
-System.out.println(names);
-```
-
-**Result: Yes, and it prints `[Ana]`.**
-
-**Why:** `final` locks the **variable** (it can't point at another list), not the **object**. For a list nobody can change, use `List.of(...)` or `List.copyOf(...)`.
-
-### In depth: final, finally, finalize and friends
-
-| Keyword | Meaning |
+| Term | Meaning |
 |---|---|
-| `final` | On a **variable**: assigned only once. On a **method**: can't be overridden. On a **class**: can't be extended (`String` is final, so nobody can create a mutable subclass of it). |
-| `finally` | A block after `try`/`catch` that runs however the `try` ends. Used for cleanup. |
-| `finalize()` | A method the GC used to call before reclaiming an object. Deprecated for removal: it runs at an unpredictable time or never, slows GC, and can resurrect objects. Use try-with-resources, or `java.lang.ref.Cleaner` as a safety net. |
-| `static` | Belongs to the class, one copy shared by all instances. A **static nested class** holds no link to an outer object; a non-static **inner class** silently keeps the outer instance alive, a common memory leak. |
-| `transient` | Skipped by Java serialization (`ObjectOutputStream`); gets its default value after deserialization. Jackson ignores it unless configured to honour it. |
-| `volatile` | Writes are immediately visible to other threads, and accesses aren't reordered around it. It does **not** make `count++` atomic. See [Concurrency](03-concurrency.md). |
+| `final` | On a **variable**: it can be assigned only once. On a **method**: subclasses cannot override it. On a **class**: nobody can extend it (`String` is final so nobody can create a mutable subclass of it). Note that `final` protects the *variable*, not the object: a `final List<String>` cannot be pointed at another list, but you can still call `add` on it. For an unmodifiable list use `List.of(...)` or `List.copyOf(...)`. |
+| `finally` | A block after `try`/`catch` that runs whether the `try` finished normally, returned early, or threw. Used for cleanup (release locks, close resources). |
+| `finalize()` | A method the garbage collector used to call before reclaiming an object. It is deprecated for removal (since Java 9, marked for removal in 18) because it runs at an unpredictable time or never, slows GC, and can accidentally resurrect objects. Use `try-with-resources` for deterministic cleanup, or `java.lang.ref.Cleaner` as a safety net. |
+| `static` | The member belongs to the class itself, with one copy shared by all instances, rather than one per object. A **static nested class** is just a class scoped inside another and holds no hidden link to an outer object. A non-static **inner class** silently stores a reference to the outer instance that created it (that is how it can read the outer object's fields). If the inner object lives long (a listener, a cached callback), it keeps the whole outer object alive, which is a common memory leak. Prefer static nested classes unless you really need the outer instance. |
+| `transient` | Tells Java serialization (`ObjectOutputStream`) to skip this field, typically for derived values, caches, or secrets like passwords. After deserialization the field holds its default value (`null`, `0`, `false`). It has no effect on JSON libraries like Jackson unless they are configured to honour it. |
+| `volatile` | Guarantees that a write by one thread is immediately visible to reads by other threads, and stops the compiler/CPU from reordering accesses around it. It does **not** make compound actions like `count++` atomic. See [Concurrency](03-concurrency.md). |
 
-**Making a truly immutable class**, and why each step is needed:
+## Code you should be able to write
 
-- **`final` class:** otherwise a subclass could add mutable state.
-- **`private final` fields:** no outside writes, no reassignment after construction, and safe publication to other threads.
-- **No setters.**
-- **Defensive copies:** if the constructor stores a `List` the caller passed in, the caller can still change it later. Copy it on the way in (`this.items = List.copyOf(items);`), and never return an internal mutable object from a getter.
+```java
+public final class Point {                          // final: no subclass can break equals symmetry or mutate state
+    private final int x, y;                          // private final: set once in the constructor, never changed
+    public Point(int x, int y) { this.x = x; this.y = y; }
+
+    @Override public boolean equals(Object o) {
+        if (this == o) return true;                  // fast path: same object is always equal (reflexive)
+        if (!(o instanceof Point p)) return false;   // also handles o == null, since null instanceof X is false
+        return x == p.x && y == p.y;                 // compare exactly the fields that define identity
+    }
+    @Override public int hashCode() { return Objects.hash(x, y); } // uses the SAME fields as equals, so Rule 1 holds
+}
+```
+
+The key discipline: **`hashCode` must use only fields that `equals` also uses.** It may use fewer (that only causes more collisions), but never a field that `equals` ignores, or two equal objects could get different hash codes.
+
+**Immutable class checklist** and why each item is needed:
+
+- **`final` class**: otherwise a subclass could add mutable state or override methods to change behaviour.
+- **`private final` fields**: `private` stops outside code from writing them; `final` stops even the class's own methods from reassigning them after construction, and gives safe publication to other threads (see the Java Memory Model in [Concurrency](03-concurrency.md)).
+- **No setters**: nothing can change state after construction.
+- **Defensive copies of mutable inputs and outputs**: if the constructor stores a `List` the caller passed in, the caller can still modify that list afterwards and change your "immutable" object. Copy it on the way in (`this.items = List.copyOf(items);`). If a getter returns an internal mutable object, the caller could modify it, so return an unmodifiable view or copy.
+
+## Traps
+
+- "Java passes objects by reference." **False.** Java copies the reference value into the parameter. You can mutate the shared object, but reassigning the parameter never affects the caller's variable.
+- "If hash codes are equal, the objects are equal." **False.** Collisions are legal and unavoidable (`"Aa"` and `"BB"` share `2112`). The guarantee only goes the other way: equal objects ⇒ equal hash codes.
+- "`finally` always runs." **Almost**: it runs on normal completion, `return`, `break`, `continue` and exceptions, but not after `System.exit`, `Runtime.halt`, a killed process or a JVM crash.
+- "`Integer a = 1000, b = 1000; a == b` is true." **False.** 1000 is outside the -128..127 cache, so autoboxing creates two separate objects and `==` compares their identities.
+- "`final List<String> xs` cannot change." The **reference** cannot be reassigned; the list's **contents** can still be changed with `add`/`remove`. Use `List.of`/`List.copyOf` for an unmodifiable list.
+
+## Say it out loud
+
+**"Why must hashCode change when equals changes?"**
+Hash-based collections first pick a bucket using `hashCode`, then compare with `equals` only inside that bucket. If two equal objects had different hash codes, they would be filed in different buckets, so a lookup with one would never even reach the other, and `get` would return `null` even though `equals` would say they match. The reverse is not required because a hash code is just a 32-bit shortcut: there are far more possible objects than `int` values, so collisions must happen, and the collection resolves them with `equals`.
+
+**"Why are Strings immutable?"**
+Four reasons. Security: class names, file paths and URLs are validated and then used, and they cannot be changed between the check and the use. Thread safety: an object that never changes can be shared between threads without locks. Hashing: a string's hash code can never change, so it is a safe map key, and `String` caches the hash after the first computation. Memory: immutability is what makes the string pool safe, because many variables can share one pooled object without one of them changing it under the others.
 
 ## Practice MCQs
 
 **Q1.** What does this print?
-
 ```java
 Integer a = 128, b = 128;
 Integer c = 100, d = 100;
@@ -503,11 +235,10 @@ System.out.println((a == b) + " " + (c == d));
 
 <details markdown="1"><summary>Answer</summary>
 
-**B.** Autoboxing calls `Integer.valueOf`, which returns a shared cached object for -128..127. `c` and `d` are the same cached `100`, so `==` is `true`. `128` is outside the cache, so `a` and `b` are two separate objects and `==` is `false`. `a.equals(b)` would be `true`.
+**B.** Autoboxing calls `Integer.valueOf`, which returns a shared cached object for -128..127. `c` and `d` are both the cached `100`, so `==` (identity) is `true`. `128` is outside the cache, so `a` and `b` are two separate objects and `==` is `false`. Using `a.equals(b)` would give `true`.
 </details>
 
 **Q2.** What does `f()` return?
-
 ```java
 static int f() { int x = 1; try { return x; } finally { x = 5; } }
 ```
@@ -519,7 +250,7 @@ static int f() { int x = 1; try { return x; } finally { x = 5; } }
 
 <details markdown="1"><summary>Answer</summary>
 
-**A.** At `return x` the value 1 is saved, then `finally` runs. Changing the local variable doesn't touch the saved value. Only a `return` inside `finally` would replace it.
+**A.** At `return x`, the JVM copies the current value (1) into a hidden return slot, then runs `finally`. Assigning `x = 5` changes the local variable, not the already-saved return value, so the method returns 1. Only a `return` statement inside `finally` would replace the saved value. (If `x` were a mutable object and `finally` mutated it, the caller *would* see the change, because the saved value is a reference to that same object.)
 </details>
 
 **Q3.** Which declaration lets you **add** an `Integer` to the list?
@@ -531,7 +262,7 @@ static int f() { int x = 1; try { return x; } finally { x = 5; } }
 
 <details markdown="1"><summary>Answer</summary>
 
-**B.** `? super Integer` means the real list is `List<Integer>`, `List<Number>` or `List<Object>`, all of which can hold an `Integer` ("Consumer Super"). With A, C and D the compiler can't prove the add is safe, so only `null` is allowed.
+**B.** `? super Integer` means the real list is `List<Integer>`, `List<Number>` or `List<Object>`, and all of those can safely hold an `Integer` ("Consumer Super"). With A or C the real list might be, say, a `List<Double>` or some narrower type, so the compiler cannot prove adding an `Integer` is safe and only allows `null`. D (`?`) means "unknown type", which has the same restriction.
 </details>
 
 **Q4.** `new BigDecimal("2.0").equals(new BigDecimal("2.00"))` returns:
@@ -543,10 +274,10 @@ static int f() { int x = 1; try { return x; } finally { x = 5; } }
 
 <details markdown="1"><summary>Answer</summary>
 
-**B.** `equals` compares value **and scale** (1 vs 2 decimal places). `compareTo` ignores scale and returns 0, so use `a.compareTo(b) == 0` for "same amount".
+**B.** `BigDecimal.equals` compares both the value **and the scale** (digits after the decimal point): `2.0` has scale 1 and `2.00` has scale 2, so they are not `equals`. `compareTo` ignores scale and returns 0 for these, so use `a.compareTo(b) == 0` when you mean "same number". No rounding happens in either comparison, so D is wrong.
 </details>
 
-**Q5.** Overloads `void m(Object o)` and `void m(String s)` exist. What does `m(null)` call?
+**Q5.** Two overloads exist: `void m(Object o)` and `void m(String s)`. What does `m(null)` call?
 
 - A) `m(Object)`
 - B) `m(String)`
@@ -555,11 +286,10 @@ static int f() { int x = 1; try { return x; } finally { x = 5; } }
 
 <details markdown="1"><summary>Answer</summary>
 
-**B.** `null` fits both, so the compiler picks the most specific: `String` is a subtype of `Object`. With `m(String)` and `m(Integer)` the call would be ambiguous (C).
+**B.** `null` matches both, so the compiler chooses the most specific one. `String` is a subtype of `Object`, so `m(String)` is more specific and wins. If the overloads were `m(String)` and `m(Integer)`, neither is a subtype of the other, so there is no single most specific candidate and the call is a compile error. No NPE happens because nothing is dereferenced at the call site.
 </details>
 
 **Q6.** Why does this fail to compile?
-
 ```java
 void process(List<String> xs) {}
 void process(List<Integer> xs) {}
@@ -572,7 +302,7 @@ void process(List<Integer> xs) {}
 
 <details markdown="1"><summary>Answer</summary>
 
-**B.** Type erasure turns both into `process(List)` in the bytecode, a duplicate signature.
+**B.** Type erasure removes `<String>` and `<Integer>` during compilation, so both methods become `process(List)` in bytecode. A class cannot have two methods with the same name and the same erased parameter types ("name clash: have the same erasure"). Rename one method or take a different parameter type.
 </details>
 
 **Q7.** A try-with-resources body throws `IOException("body")`, and `close()` throws `IOException("close")`. What is thrown?
@@ -584,23 +314,22 @@ void process(List<Integer> xs) {}
 
 <details markdown="1"><summary>Answer</summary>
 
-**B.** The body's exception is the real failure and propagates; the `close()` exception is attached with `addSuppressed`. A describes the old manual `try/finally` pattern.
+**B.** The body's exception describes the real failure, so it propagates; the exception from `close()` is attached to it with `addSuppressed` and can be read with `e.getSuppressed()`. Option A describes the behaviour of the old manual `try/finally` pattern, which is exactly the problem try-with-resources was designed to fix. `MultipleException` does not exist.
 </details>
 
-**Q8.** A `static` method in a subclass has the same signature as one in the parent. Which is true?
+**Q8.** Which statement about a `static` method in a subclass with the same signature as the parent is true?
 
 - A) It overrides the parent method
-- B) It hides the parent method; the call depends on the declared type
+- B) It hides the parent method; the call depends on the reference type
 - C) It is a compile error
 - D) It is called via dynamic dispatch
 
 <details markdown="1"><summary>Answer</summary>
 
-**B.** Static methods belong to the class, so there's no object to dispatch on: `Parent p = new Child(); p.s()` calls `Parent.s()`.
+**B.** Static methods belong to the class, not an object, so there is no object for dynamic dispatch to inspect. The compiler binds the call from the declared type: `Parent p = new Child(); p.s()` calls `Parent.s()`. This is called hiding. It compiles fine (C is wrong), but adding `@Override` to it would be a compile error.
 </details>
-
 
 ## Related
 
-- [Collections internals](02-collections-internals.md): how `HashMap` uses `hashCode` and `equals` inside.
+- [Collections internals](02-collections-internals.md): how `HashMap` uses `hashCode` to choose a bucket and `equals` to search inside it, and what happens when buckets get crowded.
 - [Modern Java](05-modern-java.md): records generate correct `equals`/`hashCode`/`toString` for you.
