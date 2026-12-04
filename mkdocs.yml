@@ -6,7 +6,10 @@ repo_name: java-spring-interview-step-by-step
 theme:
   name: material
   features:
+    - navigation.tabs
+    - navigation.tabs.sticky
     - navigation.sections
+    - navigation.indexes
     - navigation.top
     - navigation.footer
     - search.highlight
@@ -26,6 +29,14 @@ theme:
         icon: material/weather-sunny
         name: Light mode
 
+extra_css:
+  - assets/css/experiment.css
+
+extra_javascript:
+  - assets/js/anim-defs.js
+  - assets/js/animations.js
+  - assets/js/experiment.js
+
 markdown_extensions:
   - admonition
   - attr_list
@@ -43,9 +54,14 @@ markdown_extensions:
           class: mermaid
           format: !!python/name:pymdownx.superfences.fence_code_format
 
+# Long-form versions of each topic: reached through the A / B / C / D format switcher, not the menu
+not_in_nav: |
+  *-long.md
+
 nav:
-  - Home: index.md
-  - Start here: start-here.md
+  - Home:
+      - Home: index.md
+      - Start here: start-here.md
   - Java:
       - Core language traps: java/01-core-language.md
       - Collections internals: java/02-collections-internals.md
@@ -67,3 +83,4 @@ nav:
   - Practice:
       - Mixed mock test (40 MCQs): practice/mock-test.md
       - One-page cheat sheet: practice/cheat-sheet.md
+  - 🧪 Experiment: experiment.md
